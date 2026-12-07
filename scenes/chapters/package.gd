@@ -2,6 +2,9 @@ extends StaticBody3D
 ## Das Paket an "Die Erde". Erst das Klebeband aufreissen, dann klappt es auf.
 
 signal opened
+signal pull_requested
+
+var table_full := false   ## wird vom Raum gesetzt
 
 const SIZE := Vector3(0.4, 0.3, 0.3)
 const COLOR_BOX := Color(0.72, 0.56, 0.36)
@@ -68,12 +71,17 @@ func _mesh_box(size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
 
 func get_prompt() -> String:
 	if is_open:
-		return ""
+		if table_full:
+			return "Tisch voll: erst alte Folie wegbringen"
+		return "Klick: Folie herausziehen"
 	return "Klick: Klebeband aufreißen (%d)" % _pulls_left
 
 
 func on_click() -> void:
 	if is_open:
+		if not table_full:
+			_play_rip()
+			pull_requested.emit()
 		return
 	_pulls_left -= 1
 	_play_rip()

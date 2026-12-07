@@ -15,8 +15,42 @@ var _hovered: Object = null
 var _hold_timer := 0.0
 
 
+var _rolls: Node3D
+
+
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_build_rolls()
+	GameState.carried_changed.connect(_on_carried_changed)
+
+
+## Aufgerollte Folie unten rechts im Bild, eine Rolle pro getragenem Stueck.
+func _build_rolls() -> void:
+	_rolls = Node3D.new()
+	_rolls.position = Vector3(0.32, -0.3, -0.6)
+	_rolls.rotation_degrees = Vector3(0, 25, 0)
+	camera.add_child(_rolls)
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.035
+	cyl.bottom_radius = 0.035
+	cyl.height = 0.2
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.92, 0.95, 1.0, 0.8)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.3
+	cyl.material = m
+	for k in 4:
+		var roll := MeshInstance3D.new()
+		roll.mesh = cyl
+		roll.rotation_degrees = Vector3(0, 0, 90)
+		roll.position = Vector3(0, k * 0.075, 0)
+		roll.visible = false
+		_rolls.add_child(roll)
+
+
+func _on_carried_changed(count: int, _capacity: int) -> void:
+	for k in _rolls.get_child_count():
+		_rolls.get_child(k).visible = k < count
 
 
 func _unhandled_input(event: InputEvent) -> void:

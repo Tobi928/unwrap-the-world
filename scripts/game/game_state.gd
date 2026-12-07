@@ -6,6 +6,7 @@ signal plopps_changed(amount: int)
 signal upgrade_bought(id: String, level: int)
 signal prompt_changed(text: String)
 signal shop_toggled(open: bool)
+signal carried_changed(count: int, capacity: int)
 
 const UPGRADES_FILE := "res://data/upgrades.json"
 
@@ -14,6 +15,7 @@ var upgrade_order: Array[String] = []
 var upgrades := {}   ## id -> Daten aus upgrades.json
 var levels := {}     ## id -> gekaufte Stufe
 var shop_open := false
+var carried := 0     ## aufgerollte Folienstuecke in den Haenden
 
 var _prompt := ""
 
@@ -102,12 +104,30 @@ func hold_rate() -> float:
 	return [0.0, 3.0, 5.0, 8.0][level("hold_pop")]
 
 
-func refill_threshold() -> float:
-	return 0.7 - 0.1 * level("fast_refill")
+func carry_capacity() -> int:
+	return 1 + level("strong_arms")
 
 
-func refill_pause() -> float:
-	return 1.0 - 0.25 * level("fast_refill")
+func table_slots() -> int:
+	return 1 + level("bigger_table")
+
+
+# --- Tragen -------------------------------------------------------------------
+
+func can_carry() -> bool:
+	return carried < carry_capacity()
+
+
+func pick_up() -> void:
+	carried += 1
+	carried_changed.emit(carried, carry_capacity())
+
+
+func drop_all() -> int:
+	var n := carried
+	carried = 0
+	carried_changed.emit(carried, carry_capacity())
+	return n
 
 
 # --- Menues und Hinweise -------------------------------------------------------

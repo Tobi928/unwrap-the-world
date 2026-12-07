@@ -3,6 +3,7 @@ extends CanvasLayer
 
 @onready var label: Label = $Plopps
 @onready var prompt: Label = $Prompt
+@onready var carry: Label = $Carry
 
 
 func _ready() -> void:
@@ -10,6 +11,12 @@ func _ready() -> void:
 	_on_plopps_changed(GameState.plopps)
 	GameState.prompt_changed.connect(func(t): prompt.text = t)
 	prompt.text = ""
+	GameState.carried_changed.connect(_on_carried_changed)
+	carry.text = ""
+
+
+func _on_carried_changed(count: int, capacity: int) -> void:
+	carry.text = "Folie in den Händen: %d/%d" % [count, capacity] if count > 0 else ""
 
 
 func _on_plopps_changed(amount: int) -> void:

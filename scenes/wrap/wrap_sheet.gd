@@ -9,6 +9,11 @@ extends StaticBody3D
 @export var bubble_radius := 0.018
 @export var spacing := 0.042                  ## Abstand der Blasen in einer Reihe
 @export var value := 1                        ## Grundwert in Plopps pro Blase
+@export var refill_enabled := false           ## Nachfuell-Welle (fuer spaetere Kapitel)
+@export var refill_threshold := 0.7
+@export var refill_pause := 1.0
+
+signal picked_up(sheet: Node3D)
 @export var wave_speed := 1.2                 ## Meter pro Sekunde, mit der die Nachfuell-Welle laeuft
 
 const COLOR_FULL := Color(0.80, 0.90, 1.0, 0.16)
@@ -203,7 +208,7 @@ func _pop(i: int, chain := true) -> void:
 	PopFX.play(self, to_global(_centers[i]))
 	if chain:
 		_drag_neighbors(i)
-	if not _refilling and _popped_count >= int(_centers.size() * GameState.refill_threshold()):
+	if refill_enabled and not _refilling and _popped_count >= int(_centers.size() * refill_threshold):
 		_start_refill_wave()
 
 
@@ -236,7 +241,7 @@ func _neighbors(i: int) -> Array[int]:
 
 func _start_refill_wave() -> void:
 	_refilling = true
-	await get_tree().create_timer(GameState.refill_pause()).timeout
+	await get_tree().create_timer(refill_pause).timeout
 	for i in _centers.size():
 		if _popped[i] == 1:
 			var delay := (_centers[i].x - _origin.x) / wave_speed
@@ -292,6 +297,36 @@ func emerge_from(from_world: Vector3, duration := 0.7) -> void:
 	var tw := create_tween().set_parallel()
 	tw.tween_property(self, "position", target, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(self, "scale", Vector3.ONE, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# --- Aufrollen und mitnehmen -----------------------------------------------------
+
+var _taken := false
+
+
+func get_prompt() -> String:
+	if _taken:
+		return ""
+	if not GameState.can_carry():
+		return "Hände voll: erst zum Mülleimer bringen"
+	var left := _centers.size() - _popped_count
+	if left > 0:
+		return "E: Folie aufrollen (noch %d Blasen)" % left
+	return "E: Folie aufrollen"
+
+
+func interact() -> void:
+	if _taken or not GameState.can_carry():
+		return
+	_taken = true
+	GameState.pick_up()
+	clear_hover()
+	collision_layer = 0
+	picked_up.emit(self)
+	# Zusammenrollen: schmal werden und verschwinden.
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector3(0.05, 1.0, 1.0), 0.25).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(queue_free)
 
 
 # --- Fuer Tests und spaetere Upgrades ---------------------------------------------
