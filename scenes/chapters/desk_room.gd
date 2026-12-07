@@ -16,6 +16,18 @@ const COLOR_PACKAGE := Color(0.72, 0.56, 0.36)
 func _ready() -> void:
 	_build_room()
 	_build_desk()
+	_build_window_light()
+
+
+## Schraeges Licht wie durch ein Fenster: sorgt fuer Glanzpunkte auf den Blasen.
+func _build_window_light() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.name = "WindowLight"
+	sun.rotation_degrees = Vector3(-50, -35, 0)
+	sun.light_energy = 0.7
+	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.shadow_enabled = true
+	add_child(sun)
 
 
 func _build_room() -> void:
@@ -39,11 +51,20 @@ func _build_desk() -> void:
 
 	# Das Paket an "Die Erde" und ein erster Bogen Folie zum Platzen.
 	_box("Package", Vector3(0.4, 0.3, 0.3), Vector3(0.5, top_y + 0.15, -2.15), COLOR_PACKAGE)
-	var sheet := Node3D.new()
+	var sheet := StaticBody3D.new()
 	sheet.set_script(WrapSheetScript)
 	sheet.name = "WrapSheet"
-	sheet.position = Vector3(-0.3, top_y + 0.002, -1.95)
+	sheet.size = Vector2(0.6, 0.45)
+	sheet.position = Vector3(-0.3, top_y, -1.95)
 	add_child(sheet)
+
+	# Die Folie quillt schon aus dem Paket: ein grosser Bogen auf dem Boden.
+	var floor_sheet := StaticBody3D.new()
+	floor_sheet.set_script(WrapSheetScript)
+	floor_sheet.name = "FloorSheet"
+	floor_sheet.size = Vector2(1.7, 1.7)
+	floor_sheet.position = Vector3(2.3, 0.0, -0.3)
+	add_child(floor_sheet)
 
 	_label("Package", "AN: DIE ERDE\nZerbrechlich", Vector3(0.5, top_y + 0.15, -1.995), 0.0, Color(0.15, 0.1, 0.05))
 	_postit(Vector3(0.0, top_y + 0.35, -2.39), "AUSPACKEN.\nHEUTE NOCH.\n- Der Chef")

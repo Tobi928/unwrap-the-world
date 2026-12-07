@@ -34,7 +34,7 @@ Ein Paket an „die Erde“, eingewickelt in unendlich viel Luftpolsterfolie. 3D
 
 - [x] Schritt 1: Projekt und Steuerung
 - [x] Schritt 2: Eine Blase platzt
-- [ ] Schritt 3: Die Folie
+- [x] Schritt 3: Die Folie
 - [ ] Schritt 4: Plopps und Werkbank
 - [ ] Schritt 5: Blasentypen und Automatik
 - [ ] Schritt 6: Notizen und Sammelmappe

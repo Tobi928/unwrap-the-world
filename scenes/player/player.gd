@@ -45,29 +45,27 @@ func _physics_process(delta: float) -> void:
 	_update_hover()
 
 
-## Strahl aus der Kamera-Mitte: was liegt gerade im Fadenkreuz?
-func _aimed_at() -> Object:
+## Strahl aus der Kamera-Mitte: was liegt gerade im Fadenkreuz, und wo genau?
+func _aim() -> Dictionary:
 	var from := camera.global_position
 	var to := from - camera.global_basis.z * reach
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	return hit.collider if hit else null
+	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
 func _try_pop() -> void:
-	var target := _aimed_at()
-	if target and target.has_method("pop"):
-		target.pop()
+	var hit := _aim()
+	if hit and hit.collider.has_method("pop_at"):
+		hit.collider.pop_at(hit.position, -camera.global_basis.z)
 
 
 ## Die Blase im Fadenkreuz leuchtet leicht auf.
 func _update_hover() -> void:
-	var target := _aimed_at()
-	if target == _hovered:
-		return
-	if is_instance_valid(_hovered) and _hovered.has_method("set_hovered"):
-		_hovered.set_hovered(false)
+	var hit := _aim()
+	var target: Object = hit.collider if hit else null
+	if target != _hovered and is_instance_valid(_hovered) and _hovered.has_method("clear_hover"):
+		_hovered.clear_hover()
 	_hovered = target
-	if target and target.has_method("set_hovered"):
-		target.set_hovered(true)
+	if target and target.has_method("hover_at"):
+		target.hover_at(hit.position, -camera.global_basis.z)
