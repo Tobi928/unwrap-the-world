@@ -13,6 +13,8 @@ extends StaticBody3D
 @export var refill_threshold := 0.7
 @export var refill_pause := 1.0
 
+@export var poppable := true                  ## false = nur Deko (z. B. ueber den Kartonrand haengende Reihen)
+
 signal picked_up(sheet: Node3D)
 @export var wave_speed := 1.2                 ## Meter pro Sekunde, mit der die Nachfuell-Welle laeuft
 
@@ -37,6 +39,9 @@ var _anims := {}           ## Index -> {kind, t, delay}
 var _refilling := false
 
 var _mm := MultiMesh.new()
+var _film: MeshInstance3D
+var _reveal := 1.0         ## 0..1: welcher Anteil der Bahn schon aus dem Karton ist
+var _sliding := false
 
 
 func _ready() -> void:
@@ -87,11 +92,11 @@ func _build_film() -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3(size.x, 0.002, size.y)
 	box.material = m
-	var film := MeshInstance3D.new()
-	film.name = "Film"
-	film.mesh = box
-	film.position.y = 0.001
-	add_child(film)
+	_film = MeshInstance3D.new()
+	_film.name = "Film"
+	_film.mesh = box
+	_film.position.y = 0.001
+	add_child(_film)
 
 
 func _build_bubbles() -> void:
@@ -135,6 +140,8 @@ func _build_collision() -> void:
 
 
 func _set_instance(i: int, s: Vector3, color: Color) -> void:
+	if not _is_revealed(i):
+		s = Vector3.ZERO
 	_mm.set_instance_transform(i, Transform3D(Basis.from_scale(s), _centers[i]))
 	_mm.set_instance_color(i, color)
 
@@ -145,6 +152,8 @@ func _set_instance(i: int, s: Vector3, color: Color) -> void:
 ## Mit Blickrichtung wird der Punkt auf die Hoehe der Blasen verschoben,
 ## damit auch schraeg von oben die richtige Blase getroffen wird.
 func bubble_at(world_point: Vector3, dir := Vector3.ZERO) -> int:
+	if not poppable or _sliding or _taken:
+		return -1
 	var p := to_local(world_point)
 	if dir != Vector3.ZERO:
 		var d := global_basis.inverse() * dir
@@ -286,47 +295,90 @@ func _process(delta: float) -> void:
 		_anims.erase(i)
 
 
-# --- Auftauchen aus dem Karton --------------------------------------------------
+# --- Aus dem Karton gleiten -----------------------------------------------------
 
-## Der Bogen kommt aus from_world (z. B. der Kartonoeffnung) und entfaltet sich an seinem Platz.
-func emerge_from(from_world: Vector3, duration := 0.7) -> void:
-	var target := position
-	var start_scale := Vector3(0.05, 0.05, 0.05)
-	global_position = from_world
-	scale = start_scale
-	var tw := create_tween().set_parallel()
-	tw.tween_property(self, "position", target, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(self, "scale", Vector3.ONE, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+## Sichtbar ist nur, was schon aus dem Karton heraus ist (lokal: links von dieser Kante).
+func _visible_edge() -> float:
+	return size.x / 2.0 - (1.0 - _reveal) * size.x
 
 
-# --- Aufrollen und mitnehmen -----------------------------------------------------
+func _is_revealed(i: int) -> bool:
+	return _reveal >= 1.0 or _centers[i].x <= _visible_edge() - bubble_radius * 0.5
+
+
+func _set_reveal(t: float) -> void:
+	_reveal = t
+	for i in _centers.size():
+		if not _anims.has(i):
+			if _popped[i] == 1:
+				_set_instance(i, SCALE_FLAT, COLOR_FLAT)
+			else:
+				_set_instance(i, SCALE_FULL, COLOR_FULL)
+	_film.scale.x = maxf(t, 0.001)
+	_film.position.x = -size.x / 2.0 + t * size.x / 2.0
+
+
+## Die Bahn gleitet nach links aus dem Karton, bis sie an final_pos liegt.
+func slide_out(final_pos: Vector3, duration := 1.2) -> void:
+	_sliding = true
+	var dir := global_basis.x.normalized()
+	var start := final_pos + dir * size.x
+	_set_reveal(0.0)
+	var tw := create_tween()
+	tw.tween_method(func(t: float):
+		global_position = start.lerp(final_pos, t)
+		_set_reveal(t), 0.0, 1.0, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+	_sliding = false
+
+
+# --- Abreissen und mitnehmen ------------------------------------------------------
 
 var _taken := false
 
 
+func is_done() -> bool:
+	return _popped_count >= _centers.size()
+
+
 func get_prompt() -> String:
-	if _taken:
+	if not poppable or _taken or _sliding:
 		return ""
+	var left := _centers.size() - _popped_count
+	if left == 1:
+		return "Noch 1 Blase, dann abreißen"
+	if left > 0:
+		return "Noch %d Blasen, dann abreißen" % left
 	if not GameState.can_carry():
 		return "Hände voll: erst zum Mülleimer bringen"
-	var left := _centers.size() - _popped_count
-	if left > 0:
-		return "E: Folie aufrollen (noch %d Blasen)" % left
-	return "E: Folie aufrollen"
+	return "E: Folie abreißen"
 
 
 func interact() -> void:
-	if _taken or not GameState.can_carry():
+	if not poppable or _taken or _sliding or not is_done() or not GameState.can_carry():
 		return
 	_taken = true
 	GameState.pick_up()
 	clear_hover()
 	collision_layer = 0
 	picked_up.emit(self)
-	# Zusammenrollen: schmal werden und verschwinden.
-	var tw := create_tween()
-	tw.tween_property(self, "scale", Vector3(0.05, 1.0, 1.0), 0.25).set_trans(Tween.TRANS_QUAD)
-	tw.tween_callback(queue_free)
+	_play_tear()
+	# Aufrollen: die Bahn rollt sich zum linken Ende hin zusammen.
+	var tw := create_tween().set_parallel()
+	tw.tween_property(self, "scale", Vector3(0.05, 1.0, 1.0), 0.3).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(self, "position", position - global_basis.x.normalized() * size.x * 0.45, 0.3)
+	tw.chain().tween_callback(queue_free)
+
+
+func _play_tear() -> void:
+	for k in 4:
+		var p := AudioStreamPlayer3D.new()
+		p.stream = PopSound.get_stream()
+		p.pitch_scale = randf_range(0.5, 0.7)
+		p.volume_db = -6.0
+		add_child(p)
+		get_tree().create_timer(k * 0.04).timeout.connect(p.play)
+		p.finished.connect(p.queue_free)
 
 
 # --- Fuer Tests und spaetere Upgrades ---------------------------------------------

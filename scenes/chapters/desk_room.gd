@@ -1,9 +1,10 @@
 extends Node3D
 ## Kapitel 1: Das Buero der Retourenabteilung.
 ##
-## Im Karton steckt eine riesige Rolle Folie. Per Klick kommt ein Stueck heraus,
-## aber nur, wenn auf dem Tisch Platz ist. Zerplatzte Stuecke rollt man auf und
-## bringt sie zum Muelleimer. Der Raum besteht vorerst aus einfachen Kloetzen.
+## Im Karton steckt eine endlose Rolle Folie. Ueber den Kartonrand haengen ein paar Reihen.
+## Ein Klick zieht die Bahn ueber den Tisch. Erst wenn alles geplatzt ist, wird abgerissen,
+## das Stueck kommt in den Muelleimer, und der naechste Klick zieht neue Folie nach.
+## Der Raum besteht vorerst aus einfachen Kloetzen.
 
 const WrapSheetScript := preload("res://scenes/wrap/wrap_sheet.gd")
 const PackageScript := preload("res://scenes/chapters/package.gd")
@@ -21,18 +22,19 @@ const DESK_RIGHT_X := 0.8        ## rechte Tischkante bleibt fest, der Tisch wae
 const DESK_BASE_WIDTH := 1.6
 const DESK_EXTRA_PER_SLOT := 0.7
 
-const SEGMENT_SIZE := Vector2(0.6, 0.45)
-const SLOT_FIRST_X := -0.15
-const SLOT_STEP := 0.68
-const SLOT_Z := -1.95
+const WRAP_WIDTH := 0.45          ## Breite der Bahn (in Tischtiefe)
+const WRAP_BASE_LENGTH := 0.6     ## so viel Folie kommt pro Klick auf den Grundtisch
+const WRAP_EXTRA_PER_LEVEL := 0.68
+const DRAPE_LENGTH := 0.12        ## etwa 3 Reihen haengen ueber den Kartonrand
 
 const COLOR_FLOOR := Color(0.36, 0.33, 0.30)
 const COLOR_WALL := Color(0.78, 0.76, 0.70)
 const COLOR_DESK := Color(0.55, 0.40, 0.26)
 
 var package: StaticBody3D
+var current_sheet: Node3D = null   ## die Bahn, die gerade auf dem Tisch liegt
 var _desk: Node3D
-var _slots: Array = []   ## pro Platz auf dem Tisch: Folienstueck oder null
+var _drape: Node3D
 
 
 func _ready() -> void:
@@ -47,10 +49,10 @@ func _ready() -> void:
 	package = StaticBody3D.new()
 	package.set_script(PackageScript)
 	package.name = "Package"
-	package.position = Vector3(0.5, DESK_TOP_Y, -2.15)
+	package.position = Vector3(0.5, DESK_TOP_Y, DESK_Z)
 	add_child(package)
-	package.opened.connect(_pull_segment)
-	package.pull_requested.connect(_pull_segment)
+	package.opened.connect(_on_package_opened)
+	package.pull_requested.connect(_pull_wrap)
 
 	_postit(Vector3(0.0, DESK_TOP_Y + 0.35, -2.39), "AUSPACKEN.\nHEUTE NOCH.\n- Der Chef")
 
@@ -71,7 +73,6 @@ func _ready() -> void:
 	add_child(shop)
 
 	GameState.upgrade_bought.connect(_on_upgrade_bought)
-	_update_slots()
 
 
 # --- Tisch und Folienstuecke ------------------------------------------------------
@@ -92,39 +93,54 @@ func _rebuild_desk() -> void:
 			_box(_desk, "DeskLeg", Vector3(0.05, leg_h, 0.05), Vector3(x, leg_h / 2.0, z), COLOR_DESK)
 
 
-func _update_slots() -> void:
-	while _slots.size() < GameState.table_slots():
-		_slots.append(null)
-	package.table_full = not _slots.has(null)
+func _wrap_length() -> float:
+	return WRAP_BASE_LENGTH + WRAP_EXTRA_PER_LEVEL * level_table()
 
 
-func _pull_segment() -> void:
-	var slot := _slots.find(null)
-	if slot == -1:
+func level_table() -> int:
+	return GameState.table_slots() - 1
+
+
+## Nach dem Oeffnen: ein paar Reihen haengen ueber den Kartonrand (noch nicht platzbar).
+func _on_package_opened() -> void:
+	_drape = StaticBody3D.new()
+	_drape.set_script(WrapSheetScript)
+	_drape.name = "Drape"
+	_drape.poppable = false
+	_drape.size = Vector2(DRAPE_LENGTH, WRAP_WIDTH)
+	_drape.collision_layer = 0
+	_drape.rotation_degrees = Vector3(0, 0, 90)   # senkrecht, Blasen zeigen nach aussen
+	var rim: Vector3 = package.rim_position()
+	_drape.position = rim + Vector3(-0.004, -DRAPE_LENGTH / 2.0, 0)
+	add_child(_drape)
+	_drape.slide_out(_drape.position, 0.5)
+
+
+## Klick auf den Karton: die Bahn gleitet ueber den Tisch.
+func _pull_wrap() -> void:
+	if current_sheet != null:
 		return
+	var length := _wrap_length()
 	var sheet := StaticBody3D.new()
 	sheet.set_script(WrapSheetScript)
-	sheet.name = "Segment%d" % slot
-	sheet.size = SEGMENT_SIZE
-	sheet.position = Vector3(SLOT_FIRST_X - slot * SLOT_STEP, DESK_TOP_Y, SLOT_Z)
+	sheet.name = "Wrap"
+	sheet.size = Vector2(length, WRAP_WIDTH)
 	add_child(sheet)
-	sheet.emerge_from(package.mouth_position(), 0.6)
-	sheet.picked_up.connect(_on_segment_picked_up)
-	_slots[slot] = sheet
-	_update_slots()
+	var foot: Vector3 = package.foot_position()
+	sheet.slide_out(Vector3(foot.x - length / 2.0 - 0.004, DESK_TOP_Y, DESK_Z), 0.6 + length * 0.5)
+	sheet.picked_up.connect(_on_wrap_torn)
+	current_sheet = sheet
+	package.table_full = true
 
 
-func _on_segment_picked_up(sheet: Node3D) -> void:
-	var slot := _slots.find(sheet)
-	if slot != -1:
-		_slots[slot] = null
-	_update_slots()
+func _on_wrap_torn(_sheet: Node3D) -> void:
+	current_sheet = null
+	package.table_full = false
 
 
 func _on_upgrade_bought(id: String, _level: int) -> void:
 	if id == "bigger_table":
 		_rebuild_desk()
-		_update_slots()
 
 
 # --- Raum --------------------------------------------------------------------

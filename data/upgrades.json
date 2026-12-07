@@ -42,7 +42,7 @@
 	{
 		"id": "bigger_table",
 		"name": "Größerer Tisch",
-		"description": "Der Tisch wird länger: Platz für ein weiteres Stück Folie",
+		"description": "Der Tisch wird länger: pro Klick kommt mehr Folie aus dem Karton",
 		"base_cost": 1000,
 		"cost_mult": 3.0,
 		"max_level": 3

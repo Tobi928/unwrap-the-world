@@ -36,7 +36,7 @@ Ein Paket an „die Erde“, eingewickelt in unendlich viel Luftpolsterfolie. 3D
 - [x] Schritt 1: Projekt und Steuerung
 - [x] Schritt 2: Eine Blase platzt
 - [x] Schritt 3: Die Folie
-- [x] Schritt 4: Plopps und Werkbank (Karton mit Folienrolle, Mülleimer, größerer Tisch)
+- [x] Schritt 4: Plopps und Werkbank (endlose Folienbahn aus dem Karton, Abreißen, Mülleimer, größerer Tisch)
 - [ ] Schritt 5: Blasentypen und Automatik
 - [ ] Schritt 6: Notizen und Sammelmappe
 - [ ] Schritt 7: Kapitel 2, das Lager

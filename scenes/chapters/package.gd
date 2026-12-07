@@ -4,9 +4,9 @@ extends StaticBody3D
 signal opened
 signal pull_requested
 
-var table_full := false   ## wird vom Raum gesetzt
+var table_full := false   ## true, solange noch Folie auf dem Tisch liegt (setzt der Raum)
 
-const SIZE := Vector3(0.4, 0.3, 0.3)
+const SIZE := Vector3(0.45, 0.13, 0.55)   ## flacher Karton, darin die Rolle
 const COLOR_BOX := Color(0.72, 0.56, 0.36)
 const COLOR_FLAP := Color(0.68, 0.52, 0.33)
 const COLOR_TAPE := Color(0.85, 0.78, 0.6)
@@ -40,8 +40,8 @@ func _ready() -> void:
 	var label := Label3D.new()
 	label.text = "AN: DIE ERDE\nZerbrechlich"
 	label.position = Vector3(0, SIZE.y / 2.0, SIZE.z / 2.0 + 0.003)
-	label.pixel_size = 0.0008
-	label.font_size = 48
+	label.pixel_size = 0.0006
+	label.font_size = 40
 	label.modulate = Color(0.15, 0.1, 0.05)
 	add_child(label)
 
@@ -72,7 +72,7 @@ func _mesh_box(size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
 func get_prompt() -> String:
 	if is_open:
 		if table_full:
-			return "Tisch voll: erst alte Folie wegbringen"
+			return "Erst alles platzen lassen und abreißen"
 		return "Klick: Folie herausziehen"
 	return "Klick: Klebeband aufreißen (%d)" % _pulls_left
 
@@ -98,6 +98,7 @@ func on_click() -> void:
 func _open() -> void:
 	is_open = true
 	_tape.visible = false
+	_add_roll()
 	var tw := create_tween().set_parallel()
 	tw.tween_property(_flap_front, "rotation:x", deg_to_rad(115), 0.35) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -107,9 +108,33 @@ func _open() -> void:
 	opened.emit()
 
 
-## Wo die Folie herauskommt (Weltkoordinaten).
-func mouth_position() -> Vector3:
-	return to_global(Vector3(0, SIZE.y, 0))
+## Die Rolle Folie schaut oben aus dem offenen Karton.
+func _add_roll() -> void:
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.09
+	cyl.bottom_radius = 0.09
+	cyl.height = SIZE.z - 0.06
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.9, 0.95, 1.0, 0.75)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.3
+	cyl.material = m
+	var roll := MeshInstance3D.new()
+	roll.name = "Roll"
+	roll.mesh = cyl
+	roll.rotation_degrees = Vector3(90, 0, 0)
+	roll.position = Vector3(0.02, SIZE.y - 0.04, 0)
+	add_child(roll)
+
+
+## Linke Oberkante: hier haengt die Folie ueber den Rand (Weltkoordinaten).
+func rim_position() -> Vector3:
+	return to_global(Vector3(-SIZE.x / 2.0, SIZE.y, 0))
+
+
+## Linke Unterkante: hier beginnt die Bahn auf dem Tisch.
+func foot_position() -> Vector3:
+	return to_global(Vector3(-SIZE.x / 2.0, 0, 0))
 
 
 func _play_rip() -> void:
