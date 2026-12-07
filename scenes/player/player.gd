@@ -1,5 +1,5 @@
 extends CharacterBody3D
-## Ego-Spieler: laufen, springen, umschauen. Linksklick zielt auf das, was im Fadenkreuz liegt.
+## Ego-Spieler: laufen, springen, umschauen. Linksklick laesst die Blase im Fadenkreuz platzen.
 
 @export var walk_speed: float = 4.5
 @export var jump_velocity: float = 4.2
@@ -10,6 +10,7 @@ extends CharacterBody3D
 @onready var camera: Camera3D = $Head/Camera3D
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _hovered: Object = null
 
 
 func _ready() -> void:
@@ -41,14 +42,32 @@ func _physics_process(delta: float) -> void:
 	velocity.x = dir.x * walk_speed
 	velocity.z = dir.z * walk_speed
 	move_and_slide()
+	_update_hover()
 
 
-## Strahl aus der Kamera-Mitte. Ab Schritt 2 trifft er Blasen.
-func _try_pop() -> void:
+## Strahl aus der Kamera-Mitte: was liegt gerade im Fadenkreuz?
+func _aimed_at() -> Object:
 	var from := camera.global_position
 	var to := from - camera.global_basis.z * reach
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit and hit.collider.has_method("pop"):
-		hit.collider.pop()
+	return hit.collider if hit else null
+
+
+func _try_pop() -> void:
+	var target := _aimed_at()
+	if target and target.has_method("pop"):
+		target.pop()
+
+
+## Die Blase im Fadenkreuz leuchtet leicht auf.
+func _update_hover() -> void:
+	var target := _aimed_at()
+	if target == _hovered:
+		return
+	if is_instance_valid(_hovered) and _hovered.has_method("set_hovered"):
+		_hovered.set_hovered(false)
+	_hovered = target
+	if target and target.has_method("set_hovered"):
+		target.set_hovered(true)

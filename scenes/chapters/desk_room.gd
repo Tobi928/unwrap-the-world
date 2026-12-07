@@ -2,6 +2,8 @@ extends Node3D
 ## Kapitel 1: Das Buero der Retourenabteilung.
 ## Der Raum besteht vorerst aus einfachen Kloetzen (Platzhalter fuer spaetere Modelle).
 
+const WrapSheetScript := preload("res://scenes/wrap/wrap_sheet.gd")
+
 const ROOM_SIZE := Vector3(8.0, 3.0, 8.0)
 const WALL := 0.2
 
@@ -9,7 +11,6 @@ const COLOR_FLOOR := Color(0.36, 0.33, 0.30)
 const COLOR_WALL := Color(0.78, 0.76, 0.70)
 const COLOR_DESK := Color(0.55, 0.40, 0.26)
 const COLOR_PACKAGE := Color(0.72, 0.56, 0.36)
-const COLOR_WRAP := Color(0.75, 0.90, 1.0, 0.55)
 
 
 func _ready() -> void:
@@ -36,9 +37,13 @@ func _build_desk() -> void:
 		for z in [-2.35, -1.65]:
 			_box("DeskLeg", Vector3(0.05, top_y - 0.05, 0.05), Vector3(x, (top_y - 0.05) / 2, z), COLOR_DESK)
 
-	# Das Paket an "Die Erde" und ein erster Bogen Folie (Platzhalter fuer Schritt 2-3).
+	# Das Paket an "Die Erde" und ein erster Bogen Folie zum Platzen.
 	_box("Package", Vector3(0.4, 0.3, 0.3), Vector3(0.5, top_y + 0.15, -2.15), COLOR_PACKAGE)
-	_box("WrapSheet", Vector3(0.6, 0.02, 0.42), Vector3(-0.3, top_y + 0.01, -1.95), COLOR_WRAP)
+	var sheet := Node3D.new()
+	sheet.set_script(WrapSheetScript)
+	sheet.name = "WrapSheet"
+	sheet.position = Vector3(-0.3, top_y + 0.002, -1.95)
+	add_child(sheet)
 
 	_label("Package", "AN: DIE ERDE\nZerbrechlich", Vector3(0.5, top_y + 0.15, -1.995), 0.0, Color(0.15, 0.1, 0.05))
 	_postit(Vector3(0.0, top_y + 0.35, -2.39), "AUSPACKEN.\nHEUTE NOCH.\n- Der Chef")
