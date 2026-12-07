@@ -1,0 +1,50 @@
+[
+	{
+		"id": "thumb_power",
+		"name": "Kräftiger Daumen",
+		"description": "+1 Plopp pro Blase",
+		"base_cost": 10,
+		"cost_mult": 1.7,
+		"max_level": 5
+	},
+	{
+		"id": "drag_along",
+		"name": "Mitreißen",
+		"description": "Nachbarblasen platzen mit +15 % Chance mit",
+		"base_cost": 25,
+		"cost_mult": 1.9,
+		"max_level": 4
+	},
+	{
+		"id": "fast_refill",
+		"name": "Schneller Nachschub",
+		"description": "Die Folie füllt sich früher und schneller nach",
+		"base_cost": 50,
+		"cost_mult": 2.0,
+		"max_level": 3
+	},
+	{
+		"id": "lucky_pop",
+		"name": "Glücksplopp",
+		"description": "+8 % Chance auf doppelte Plopps",
+		"base_cost": 40,
+		"cost_mult": 1.8,
+		"max_level": 5
+	},
+	{
+		"id": "hold_pop",
+		"name": "Dauerdrücken",
+		"description": "Maustaste gedrückt halten lässt Blasen automatisch platzen, jede Stufe schneller",
+		"base_cost": 60,
+		"cost_mult": 2.5,
+		"max_level": 3
+	},
+	{
+		"id": "more_wrap",
+		"name": "Mehr Folie",
+		"description": "Ein großer Bogen rollt aus dem Karton auf den Boden",
+		"base_cost": 150,
+		"cost_mult": 1.0,
+		"max_level": 1
+	}
+]

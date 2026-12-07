@@ -16,8 +16,8 @@ static func _sound(parent: Node3D, world_pos: Vector3) -> void:
 	p.pitch_scale = randf_range(0.8, 1.25)
 	p.volume_db = randf_range(-3.0, 0.0)
 	p.unit_size = 2.0
+	p.position = parent.to_local(world_pos)
 	parent.add_child(p)
-	p.global_position = world_pos
 	p.play()
 	p.finished.connect(p.queue_free)
 
@@ -43,7 +43,9 @@ static func _particles(parent: Node3D, world_pos: Vector3) -> void:
 	parts.initial_velocity_max = 0.8
 	parts.gravity = Vector3(0, -3.0, 0)
 	parts.mesh = _dot_mesh
+	# Position VOR dem Einfuegen setzen: sonst starten die Partikel kurz am Ursprung des Bogens.
+	parts.position = parent.to_local(world_pos)
+	parts.local_coords = true
 	parent.add_child(parts)
-	parts.global_position = world_pos
 	parts.emitting = true
 	parent.get_tree().create_timer(1.0).timeout.connect(parts.queue_free)

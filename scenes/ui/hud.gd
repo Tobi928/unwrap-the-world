@@ -2,11 +2,14 @@ extends CanvasLayer
 ## Anzeige oben rechts: aktuelle Plopps, kurzer "Hupf" bei jedem Plopp.
 
 @onready var label: Label = $Plopps
+@onready var prompt: Label = $Prompt
 
 
 func _ready() -> void:
 	GameState.plopps_changed.connect(_on_plopps_changed)
 	_on_plopps_changed(GameState.plopps)
+	GameState.prompt_changed.connect(func(t): prompt.text = t)
+	prompt.text = ""
 
 
 func _on_plopps_changed(amount: int) -> void:

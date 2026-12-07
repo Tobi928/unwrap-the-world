@@ -3,6 +3,11 @@ extends Node3D
 ## Der Raum besteht vorerst aus einfachen Kloetzen (Platzhalter fuer spaetere Modelle).
 
 const WrapSheetScript := preload("res://scenes/wrap/wrap_sheet.gd")
+const PackageScript := preload("res://scenes/chapters/package.gd")
+const WorkbenchScript := preload("res://scenes/chapters/workbench.gd")
+const ShopScript := preload("res://scenes/ui/shop.gd")
+
+const DESK_TOP_Y := 0.75
 
 const ROOM_SIZE := Vector3(8.0, 3.0, 8.0)
 const WALL := 0.2
@@ -10,13 +15,47 @@ const WALL := 0.2
 const COLOR_FLOOR := Color(0.36, 0.33, 0.30)
 const COLOR_WALL := Color(0.78, 0.76, 0.70)
 const COLOR_DESK := Color(0.55, 0.40, 0.26)
-const COLOR_PACKAGE := Color(0.72, 0.56, 0.36)
+
+var package: StaticBody3D
 
 
 func _ready() -> void:
 	_build_room()
 	_build_desk()
 	_build_window_light()
+	_build_workbench()
+	var shop := CanvasLayer.new()
+	shop.set_script(ShopScript)
+	add_child(shop)
+	GameState.upgrade_bought.connect(_on_upgrade_bought)
+
+
+func _build_workbench() -> void:
+	var bench := StaticBody3D.new()
+	bench.set_script(WorkbenchScript)
+	bench.name = "Workbench"
+	bench.position = Vector3(-3.5, 0, -0.5)
+	add_child(bench)
+
+
+## Karton offen: der erste Bogen quillt heraus und legt sich auf den Tisch.
+func _on_package_opened() -> void:
+	_spawn_sheet("WrapSheet", Vector2(0.6, 0.45), Vector3(-0.3, DESK_TOP_Y, -1.95))
+
+
+func _on_upgrade_bought(id: String, _level: int) -> void:
+	if id == "more_wrap":
+		_spawn_sheet("FloorSheet", Vector2(1.7, 1.7), Vector3(2.3, 0.0, -0.3), 1.2)
+
+
+func _spawn_sheet(node_name: String, size: Vector2, pos: Vector3, duration := 0.7) -> void:
+	var sheet := StaticBody3D.new()
+	sheet.set_script(WrapSheetScript)
+	sheet.name = node_name
+	sheet.size = size
+	sheet.position = pos
+	add_child(sheet)
+	sheet.emerge_from(package.mouth_position(), duration)
 
 
 ## Schraeges Licht wie durch ein Fenster: sorgt fuer Glanzpunkte auf den Blasen.
@@ -49,24 +88,14 @@ func _build_desk() -> void:
 		for z in [-2.35, -1.65]:
 			_box("DeskLeg", Vector3(0.05, top_y - 0.05, 0.05), Vector3(x, (top_y - 0.05) / 2, z), COLOR_DESK)
 
-	# Das Paket an "Die Erde" und ein erster Bogen Folie zum Platzen.
-	_box("Package", Vector3(0.4, 0.3, 0.3), Vector3(0.5, top_y + 0.15, -2.15), COLOR_PACKAGE)
-	var sheet := StaticBody3D.new()
-	sheet.set_script(WrapSheetScript)
-	sheet.name = "WrapSheet"
-	sheet.size = Vector2(0.6, 0.45)
-	sheet.position = Vector3(-0.3, top_y, -1.95)
-	add_child(sheet)
+	# Das Paket an "Die Erde". Erst wenn es offen ist, kommt Folie heraus.
+	package = StaticBody3D.new()
+	package.set_script(PackageScript)
+	package.name = "Package"
+	package.position = Vector3(0.5, top_y, -2.15)
+	add_child(package)
+	package.opened.connect(_on_package_opened)
 
-	# Die Folie quillt schon aus dem Paket: ein grosser Bogen auf dem Boden.
-	var floor_sheet := StaticBody3D.new()
-	floor_sheet.set_script(WrapSheetScript)
-	floor_sheet.name = "FloorSheet"
-	floor_sheet.size = Vector2(1.7, 1.7)
-	floor_sheet.position = Vector3(2.3, 0.0, -0.3)
-	add_child(floor_sheet)
-
-	_label("Package", "AN: DIE ERDE\nZerbrechlich", Vector3(0.5, top_y + 0.15, -1.995), 0.0, Color(0.15, 0.1, 0.05))
 	_postit(Vector3(0.0, top_y + 0.35, -2.39), "AUSPACKEN.\nHEUTE NOCH.\n- Der Chef")
 
 

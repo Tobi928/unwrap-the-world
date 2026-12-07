@@ -15,7 +15,8 @@ Ein Paket an „die Erde“, eingewickelt in unendlich viel Luftpolsterfolie. 3D
 | W A S D | laufen |
 | Maus | umschauen |
 | Leertaste | springen |
-| Linksklick | Blase platzen lassen |
+| Linksklick | Blase platzen lassen, Karton öffnen |
+| E | Werkbank benutzen |
 | Esc | Maus freigeben |
 
 ## Ordner
@@ -35,7 +36,7 @@ Ein Paket an „die Erde“, eingewickelt in unendlich viel Luftpolsterfolie. 3D
 - [x] Schritt 1: Projekt und Steuerung
 - [x] Schritt 2: Eine Blase platzt
 - [x] Schritt 3: Die Folie
-- [ ] Schritt 4: Plopps und Werkbank
+- [x] Schritt 4: Plopps und Werkbank (mit Karton zum Öffnen)
 - [ ] Schritt 5: Blasentypen und Automatik
 - [ ] Schritt 6: Notizen und Sammelmappe
 - [ ] Schritt 7: Kapitel 2, das Lager

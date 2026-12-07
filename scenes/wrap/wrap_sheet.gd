@@ -8,9 +8,7 @@ extends StaticBody3D
 @export var size := Vector2(0.6, 0.45)        ## Breite und Tiefe in Metern
 @export var bubble_radius := 0.018
 @export var spacing := 0.042                  ## Abstand der Blasen in einer Reihe
-@export var value := 1                        ## Plopps pro Blase
-@export var refill_threshold := 0.7           ## ab diesem Anteil geplatzter Blasen kommt Nachschub
-@export var refill_pause := 1.0
+@export var value := 1                        ## Grundwert in Plopps pro Blase
 @export var wave_speed := 1.2                 ## Meter pro Sekunde, mit der die Nachfuell-Welle laeuft
 
 const COLOR_FULL := Color(0.80, 0.90, 1.0, 0.16)
@@ -73,11 +71,11 @@ func _build_film() -> void:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(0.90, 0.95, 1.0, 0.12)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.12
-	m.metallic_specular = 0.8
+	m.roughness = 0.45
+	m.metallic_specular = 0.3
 	m.normal_enabled = true
 	m.normal_texture = tex
-	m.normal_scale = 0.35
+	m.normal_scale = 0.12
 	m.uv1_scale = Vector3(size.x * 3.0, size.y * 3.0, 1.0)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 
@@ -102,14 +100,11 @@ func _build_bubbles() -> void:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.04
-	m.metallic_specular = 1.0
-	m.clearcoat_enabled = true
-	m.clearcoat = 1.0
-	m.clearcoat_roughness = 0.05
+	m.roughness = 0.25
+	m.metallic_specular = 0.45
 	m.rim_enabled = true
-	m.rim = 0.8
-	m.rim_tint = 0.2
+	m.rim = 0.25
+	m.rim_tint = 0.3
 	dome.material = m
 
 	_mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -196,24 +191,52 @@ func pop_at(world_point: Vector3, dir := Vector3.ZERO) -> bool:
 	return true
 
 
-func _pop(i: int) -> void:
+func _pop(i: int, chain := true) -> void:
+	if _popped[i] == 1:
+		return
 	_popped[i] = 1
 	_popped_count += 1
 	if i == _hovered:
 		_hovered = -1
 	_anims[i] = {"kind": Anim.POP, "t": 0.0, "delay": 0.0}
-	var world := to_global(_centers[i])
-	GameState.add_plopps(value)
-	PopFX.play(self, world)
-	if not _refilling and _popped_count >= int(_centers.size() * refill_threshold):
+	GameState.earn(value)
+	PopFX.play(self, to_global(_centers[i]))
+	if chain:
+		_drag_neighbors(i)
+	if not _refilling and _popped_count >= int(_centers.size() * GameState.refill_threshold()):
 		_start_refill_wave()
+
+
+## Upgrade "Mitreissen": Nachbarn platzen mit etwas Glueck gleich mit.
+func _drag_neighbors(i: int) -> void:
+	var chance := GameState.neighbor_chance()
+	if chance <= 0.0:
+		return
+	for j in _neighbors(i):
+		if _popped[j] == 0 and randf() < chance:
+			get_tree().create_timer(randf_range(0.03, 0.08)).timeout.connect(_pop.bind(j, false))
+
+
+func _neighbors(i: int) -> Array[int]:
+	var r := i / _cols
+	var c := i % _cols
+	var result: Array[int] = []
+	var cand := [Vector2i(r, c - 1), Vector2i(r, c + 1)]
+	var shift := 0 if r % 2 == 1 else -1   # versetzte Reihen
+	for dr in [-1, 1]:
+		cand.append(Vector2i(r + dr, c + shift))
+		cand.append(Vector2i(r + dr, c + shift + 1))
+	for v in cand:
+		if v.x >= 0 and v.x < _rows and v.y >= 0 and v.y < _cols:
+			result.append(v.x * _cols + v.y)
+	return result
 
 
 # --- Nachschub in Wellen --------------------------------------------------------
 
 func _start_refill_wave() -> void:
 	_refilling = true
-	await get_tree().create_timer(refill_pause).timeout
+	await get_tree().create_timer(GameState.refill_pause()).timeout
 	for i in _centers.size():
 		if _popped[i] == 1:
 			var delay := (_centers[i].x - _origin.x) / wave_speed
@@ -256,6 +279,19 @@ func _process(delta: float) -> void:
 				done.append(i)
 	for i in done:
 		_anims.erase(i)
+
+
+# --- Auftauchen aus dem Karton --------------------------------------------------
+
+## Der Bogen kommt aus from_world (z. B. der Kartonoeffnung) und entfaltet sich an seinem Platz.
+func emerge_from(from_world: Vector3, duration := 0.7) -> void:
+	var target := position
+	var start_scale := Vector3(0.05, 0.05, 0.05)
+	global_position = from_world
+	scale = start_scale
+	var tw := create_tween().set_parallel()
+	tw.tween_property(self, "position", target, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "scale", Vector3.ONE, duration).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 # --- Fuer Tests und spaetere Upgrades ---------------------------------------------
