@@ -7,6 +7,7 @@ signal upgrade_bought(id: String, level: int)
 signal prompt_changed(text: String)
 signal shop_toggled(open: bool)
 signal carried_changed(count: int, capacity: int)
+signal note_found
 
 const UPGRADES_FILE := "res://data/upgrades.json"
 
@@ -104,6 +105,14 @@ func hold_rate() -> float:
 	return [0.0, 3.0, 5.0, 8.0][level("hold_pop")]
 
 
+func hammer_radius() -> float:
+	return [0.0, 0.06, 0.08, 0.11][level("pop_hammer")]
+
+
+func hammer_cooldown() -> float:
+	return [0.0, 4.0, 3.0, 2.0][level("pop_hammer")]
+
+
 func carry_capacity() -> int:
 	return 1 + level("strong_arms")
 
@@ -154,6 +163,11 @@ func _setup_input() -> void:
 	_add_key("jump", [KEY_SPACE])
 	_add_key("interact", [KEY_E])
 	_add_key("release_mouse", [KEY_ESCAPE])
+	if not InputMap.has_action("gadget"):
+		InputMap.add_action("gadget")
+		var rclick := InputEventMouseButton.new()
+		rclick.button_index = MOUSE_BUTTON_RIGHT
+		InputMap.action_add_event("gadget", rclick)
 	if not InputMap.has_action("pop"):
 		InputMap.add_action("pop")
 		var click := InputEventMouseButton.new()

@@ -5,7 +5,8 @@
 		"description": "+1 Plopp pro Blase",
 		"base_cost": 150,
 		"cost_mult": 2.4,
-		"max_level": 5
+		"max_level": 5,
+		"category": "Verbesserungen"
 	},
 	{
 		"id": "drag_along",
@@ -13,7 +14,8 @@
 		"description": "Nachbarblasen platzen mit +15 % Chance mit",
 		"base_cost": 300,
 		"cost_mult": 2.6,
-		"max_level": 4
+		"max_level": 4,
+		"category": "Verbesserungen"
 	},
 	{
 		"id": "hold_pop",
@@ -21,7 +23,8 @@
 		"description": "Maustaste gedrückt halten lässt Blasen automatisch platzen, jede Stufe schneller",
 		"base_cost": 400,
 		"cost_mult": 3.0,
-		"max_level": 3
+		"max_level": 3,
+		"category": "Verbesserungen"
 	},
 	{
 		"id": "strong_arms",
@@ -29,7 +32,8 @@
 		"description": "Du kannst ein Stück Folie mehr auf einmal tragen",
 		"base_cost": 500,
 		"cost_mult": 3.0,
-		"max_level": 2
+		"max_level": 2,
+		"category": "Verbesserungen"
 	},
 	{
 		"id": "lucky_pop",
@@ -37,7 +41,8 @@
 		"description": "+8 % Chance auf doppelte Plopps",
 		"base_cost": 600,
 		"cost_mult": 2.4,
-		"max_level": 5
+		"max_level": 5,
+		"category": "Verbesserungen"
 	},
 	{
 		"id": "bigger_table",
@@ -45,6 +50,52 @@
 		"description": "Der Tisch wird länger: pro Klick kommt mehr Folie aus dem Karton",
 		"base_cost": 1000,
 		"cost_mult": 3.0,
+		"max_level": 3,
+		"category": "Verbesserungen"
+	},
+	{
+		"id": "pop_hammer",
+		"category": "Gadgets",
+		"name": "Plopp-Hammer",
+		"description": "Rechte Maustaste: ein Schlag lässt alle Blasen im Umkreis platzen. Jede Stufe größer und schneller wieder bereit",
+		"base_cost": 1200,
+		"cost_mult": 2.5,
 		"max_level": 3
+	},
+	{
+		"id": "stomper",
+		"category": "Maschinen",
+		"name": "Stampfer",
+		"description": "Stampft alle 3 Sekunden auf die Folie. Jede Stufe stellt einen weiteren Stampfer auf",
+		"base_cost": 2000,
+		"cost_mult": 2.2,
+		"max_level": 4
+	},
+	{
+		"id": "crank_motor",
+		"category": "Maschinen",
+		"name": "Kurbelmotor",
+		"description": "Zieht automatisch neue Folie aus dem Karton, sobald der Tisch frei ist",
+		"base_cost": 3000,
+		"cost_mult": 1.0,
+		"max_level": 1
+	},
+	{
+		"id": "needle_roller",
+		"category": "Maschinen",
+		"name": "Nadelwalze",
+		"description": "Fährt über die Bahn hin und her und lässt alles darunter platzen. Jede Stufe schneller",
+		"base_cost": 6000,
+		"cost_mult": 2.5,
+		"max_level": 3
+	},
+	{
+		"id": "auto_tear",
+		"category": "Maschinen",
+		"name": "Abreißautomat mit Müllrutsche",
+		"description": "Reißt fertige Folie selbst ab und schickt sie direkt in den Müll",
+		"base_cost": 12000,
+		"cost_mult": 1.0,
+		"max_level": 1
 	}
 ]

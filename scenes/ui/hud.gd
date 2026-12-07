@@ -4,6 +4,8 @@ extends CanvasLayer
 @onready var label: Label = $Plopps
 @onready var prompt: Label = $Prompt
 @onready var carry: Label = $Carry
+@onready var hammer: Label = $Hammer
+@onready var toast: Label = $Toast
 
 
 func _ready() -> void:
@@ -13,6 +15,25 @@ func _ready() -> void:
 	prompt.text = ""
 	GameState.carried_changed.connect(_on_carried_changed)
 	carry.text = ""
+	GameState.note_found.connect(_on_note_found)
+	toast.text = ""
+
+
+func _process(_delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player and GameState.level("pop_hammer") > 0:
+		var t: float = player.hammer_ready_in
+		hammer.text = "Hammer bereit (rechte Maustaste)" if t <= 0.0 else "Hammer: %.1f s" % t
+	else:
+		hammer.text = ""
+
+
+func _on_note_found() -> void:
+	toast.text = "Ein Zettel in der Blase! (Die Notizen kommen in Schritt 6)"
+	toast.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_interval(3.0)
+	tw.tween_property(toast, "modulate:a", 0.0, 0.6)
 
 
 func _on_carried_changed(count: int, capacity: int) -> void:

@@ -50,3 +50,32 @@ horizontal_alignment = 2
 theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.12, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
+
+[node name="Hammer" type="Label" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 96.0
+offset_right = -24.0
+offset_bottom = 128.0
+grow_horizontal = 0
+horizontal_alignment = 2
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.12, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+
+[node name="Toast" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -450.0
+offset_top = 120.0
+offset_right = 450.0
+offset_bottom = 160.0
+grow_horizontal = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.1, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 26

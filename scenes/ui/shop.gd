@@ -58,8 +58,26 @@ func _build() -> void:
 	vbox.add_child(_plopps_label)
 	vbox.add_child(HSeparator.new())
 
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 520)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vbox.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 12)
+	scroll.add_child(list)
+
+	var last_category := ""
 	for id in GameState.upgrade_order:
 		var u: Dictionary = GameState.upgrades[id]
+		var category := String(u.get("category", ""))
+		if category != last_category:
+			last_category = category
+			var head := Label.new()
+			head.text = category.to_upper()
+			head.add_theme_font_size_override("font_size", 16)
+			head.modulate = Color(0.85, 0.78, 0.6)
+			list.add_child(head)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)
 		var info := VBoxContainer.new()
@@ -77,7 +95,7 @@ func _build() -> void:
 		button.custom_minimum_size = Vector2(200, 48)
 		button.pressed.connect(func(): GameState.buy(id))
 		row.add_child(button)
-		vbox.add_child(row)
+		list.add_child(row)
 		_rows[id] = {"name": name_label, "button": button}
 
 	vbox.add_child(HSeparator.new())

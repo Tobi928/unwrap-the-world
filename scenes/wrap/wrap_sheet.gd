@@ -16,6 +16,20 @@ extends StaticBody3D
 @export var poppable := true                  ## false = nur Deko (z. B. ueber den Kartonrand haengende Reihen)
 
 signal picked_up(sheet: Node3D)
+
+## Besondere Blasen
+enum Kind { NORMAL, GOLD, TOUGH, NOTE }
+const KIND_MULT := [1, 10, 4, 5]          ## Plopps-Faktor je Art
+const KIND_COLOR := [
+	Color(0.80, 0.90, 1.0, 0.16),   # normal: klar
+	Color(1.0, 0.80, 0.25, 0.75),   # gold
+	Color(0.92, 0.92, 0.95, 0.70),  # zaeh: milchig
+	Color(0.55, 0.75, 1.0, 0.60),   # notiz: blaeulich, Zettel darin
+]
+const GOLD_CHANCE := 0.02
+const TOUGH_CHANCE := 0.05
+const TOUGH_HITS := 3
+const NOTE_CHANCE_PER_SHEET := 0.35
 @export var wave_speed := 1.2                 ## Meter pro Sekunde, mit der die Nachfuell-Welle laeuft
 
 const COLOR_FULL := Color(0.80, 0.90, 1.0, 0.16)
@@ -30,6 +44,8 @@ enum Anim { POP, REFILL }
 var _centers: PackedVector3Array = []
 var _popped: PackedByteArray = []
 var _popped_count := 0
+var _kind: PackedByteArray = []
+var _hp: PackedByteArray = []
 var _hovered := -1
 var _rows := 0
 var _cols := 0
@@ -65,6 +81,24 @@ func _build_layout() -> void:
 			_centers.append(_origin + Vector3(x, 0, r * _row_spacing))
 	_popped.resize(_centers.size())
 	_popped.fill(0)
+	_kind.resize(_centers.size())
+	_kind.fill(Kind.NORMAL)
+	_hp.resize(_centers.size())
+	_hp.fill(1)
+	if poppable:
+		for i in _centers.size():
+			var r := randf()
+			if r < GOLD_CHANCE:
+				_kind[i] = Kind.GOLD
+			elif r < GOLD_CHANCE + TOUGH_CHANCE:
+				_kind[i] = Kind.TOUGH
+				_hp[i] = TOUGH_HITS
+		if randf() < NOTE_CHANCE_PER_SHEET:
+			_kind[randi() % _centers.size()] = Kind.NOTE
+
+
+func _full_color(i: int) -> Color:
+	return KIND_COLOR[_kind[i]]
 
 
 func _build_film() -> void:
@@ -122,7 +156,7 @@ func _build_bubbles() -> void:
 	_mm.mesh = dome
 	_mm.instance_count = _centers.size()
 	for i in _centers.size():
-		_set_instance(i, SCALE_FULL, COLOR_FULL)
+		_set_instance(i, SCALE_FULL, _full_color(i))
 
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Bubbles"
@@ -193,7 +227,7 @@ func hover_at(world_point: Vector3, dir := Vector3.ZERO) -> void:
 
 func clear_hover() -> void:
 	if _hovered != -1 and _popped[_hovered] == 0 and not _anims.has(_hovered):
-		_mm.set_instance_color(_hovered, COLOR_FULL)
+		_mm.set_instance_color(_hovered, _full_color(_hovered))
 	_hovered = -1
 
 
@@ -201,8 +235,62 @@ func pop_at(world_point: Vector3, dir := Vector3.ZERO) -> bool:
 	var i := bubble_at(world_point, dir)
 	if i == -1 or _popped[i] == 1:
 		return false
+	if _kind[i] == Kind.TOUGH and _hp[i] > 1:
+		_hit_tough(i)
+		return true
 	_pop(i)
 	return true
+
+
+## Zaehe Blase: wird bei jedem Treffer etwas flacher, platzt erst beim letzten.
+func _hit_tough(i: int) -> void:
+	_hp[i] -= 1
+	var squash := 0.75 - 0.15 * (TOUGH_HITS - _hp[i])
+	_set_instance(i, Vector3(1.1, squash, 1.1), _full_color(i))
+	var p := AudioStreamPlayer3D.new()
+	p.stream = PopSound.get_stream()
+	p.pitch_scale = 0.45
+	p.volume_db = -8.0
+	p.position = _centers[i]
+	add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+
+
+func _can_machine_pop() -> bool:
+	return poppable and not _sliding and not _taken
+
+
+## Fuer Maschinen und Gadgets: alles im Umkreis platzt sofort (auch zaehe Blasen).
+func pop_in_radius(world_point: Vector3, radius: float) -> int:
+	if not _can_machine_pop():
+		return 0
+	var p := to_local(world_point)
+	var n := 0
+	for i in _centers.size():
+		if _popped[i] == 0 and _is_revealed(i) \
+				and Vector2(p.x - _centers[i].x, p.z - _centers[i].z).length() <= radius:
+			_pop(i, false)
+			n += 1
+	return n
+
+
+## Fuer die Nadelwalze: alles in einem schmalen Streifen quer ueber die Bahn.
+func pop_column(world_x: float, half_width: float) -> int:
+	if not _can_machine_pop():
+		return 0
+	var lx := to_local(Vector3(world_x, global_position.y, global_position.z)).x
+	var n := 0
+	for i in _centers.size():
+		if _popped[i] == 0 and _is_revealed(i) and absf(_centers[i].x - lx) <= half_width:
+			_pop(i, false)
+			n += 1
+	return n
+
+
+## Linke und rechte Kante der Bahn in Weltkoordinaten (x).
+func world_x_range() -> Vector2:
+	return Vector2(global_position.x - size.x / 2.0, global_position.x + size.x / 2.0)
 
 
 func _pop(i: int, chain := true) -> void:
@@ -213,8 +301,10 @@ func _pop(i: int, chain := true) -> void:
 	if i == _hovered:
 		_hovered = -1
 	_anims[i] = {"kind": Anim.POP, "t": 0.0, "delay": 0.0}
-	GameState.earn(value)
+	GameState.earn(value * KIND_MULT[_kind[i]])
 	PopFX.play(self, to_global(_centers[i]))
+	if _kind[i] == Kind.NOTE:
+		GameState.note_found.emit()
 	if chain:
 		_drag_neighbors(i)
 	if refill_enabled and not _refilling and _popped_count >= int(_centers.size() * refill_threshold):
@@ -273,7 +363,7 @@ func _process(delta: float) -> void:
 		if a.kind == Anim.POP:
 			# Erst kurz breit quetschen, dann flach zusammenfallen.
 			if a.t < 0.04:
-				_set_instance(i, SCALE_FULL.lerp(Vector3(1.25, 0.45, 1.25), a.t / 0.04), COLOR_FULL)
+				_set_instance(i, SCALE_FULL.lerp(Vector3(1.25, 0.45, 1.25), a.t / 0.04), _full_color(i))
 			elif a.t < 0.12:
 				_set_instance(i, Vector3(1.25, 0.45, 1.25).lerp(SCALE_FLAT, (a.t - 0.04) / 0.08), COLOR_FLAT)
 			else:
@@ -285,11 +375,11 @@ func _process(delta: float) -> void:
 				_popped[i] = 0
 				_popped_count -= 1
 			if a.t < 0.12:
-				_set_instance(i, SCALE_FLAT.lerp(Vector3(1.1, 0.85, 1.1), a.t / 0.12), COLOR_FULL)
+				_set_instance(i, SCALE_FLAT.lerp(Vector3(1.1, 0.85, 1.1), a.t / 0.12), _full_color(i))
 			elif a.t < 0.18:
-				_set_instance(i, Vector3(1.1, 0.85, 1.1).lerp(SCALE_FULL, (a.t - 0.12) / 0.06), COLOR_FULL)
+				_set_instance(i, Vector3(1.1, 0.85, 1.1).lerp(SCALE_FULL, (a.t - 0.12) / 0.06), _full_color(i))
 			else:
-				_set_instance(i, SCALE_FULL, COLOR_FULL)
+				_set_instance(i, SCALE_FULL, _full_color(i))
 				done.append(i)
 	for i in done:
 		_anims.erase(i)
@@ -313,7 +403,7 @@ func _set_reveal(t: float) -> void:
 			if _popped[i] == 1:
 				_set_instance(i, SCALE_FLAT, COLOR_FLAT)
 			else:
-				_set_instance(i, SCALE_FULL, COLOR_FULL)
+				_set_instance(i, SCALE_FULL, _full_color(i))
 	_film.scale.x = maxf(t, 0.001)
 	_film.position.x = -size.x / 2.0 + t * size.x / 2.0
 
@@ -357,8 +447,19 @@ func get_prompt() -> String:
 func interact() -> void:
 	if not poppable or _taken or _sliding or not is_done() or not GameState.can_carry():
 		return
-	_taken = true
 	GameState.pick_up()
+	_tear()
+
+
+## Abreissautomat: reisst ab und schickt das Stueck direkt in die Muellrutsche.
+func auto_tear() -> void:
+	if not poppable or _taken or _sliding or not is_done():
+		return
+	_tear()
+
+
+func _tear() -> void:
+	_taken = true
 	clear_hover()
 	collision_layer = 0
 	picked_up.emit(self)

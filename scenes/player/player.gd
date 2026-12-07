@@ -13,6 +13,7 @@ extends CharacterBody3D
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _hovered: Object = null
 var _hold_timer := 0.0
+var hammer_ready_in := 0.0
 
 
 var _rolls: Node3D
@@ -70,6 +71,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_click()
 			_hold_timer = 0.0
+	elif event.is_action_pressed("gadget"):
+		_swing_hammer()
 	elif event.is_action_pressed("interact"):
 		var hit := _aim()
 		if hit and hit.collider.has_method("interact"):
@@ -92,6 +95,21 @@ func _physics_process(delta: float) -> void:
 
 	_update_hover()
 	_update_hold(delta)
+	hammer_ready_in = maxf(0.0, hammer_ready_in - delta)
+
+
+## Gadget "Plopp-Hammer": alles im Umkreis des Fadenkreuzes platzt.
+func _swing_hammer() -> void:
+	if GameState.level("pop_hammer") == 0 or hammer_ready_in > 0.0:
+		return
+	var hit := _aim()
+	if not hit or not hit.collider.has_method("pop_in_radius"):
+		return
+	hammer_ready_in = GameState.hammer_cooldown()
+	hit.collider.pop_in_radius(hit.position, GameState.hammer_radius())
+	var tw := create_tween()
+	tw.tween_property(camera, "position:y", -0.04, 0.05)
+	tw.tween_property(camera, "position:y", 0.0, 0.12)
 
 
 ## Strahl aus der Kamera-Mitte: was liegt gerade im Fadenkreuz, und wo genau?

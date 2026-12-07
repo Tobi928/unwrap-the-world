@@ -16,7 +16,8 @@ Ein Paket an „die Erde“, eingewickelt in unendlich viel Luftpolsterfolie. 3D
 | Maus | umschauen |
 | Leertaste | springen |
 | Linksklick | Blase platzen lassen, Karton öffnen |
-| E | Werkbank benutzen |
+| E | Werkbank benutzen, Folie abreißen, Müll wegwerfen |
+| Rechtsklick | Gadget (Plopp-Hammer) |
 | Esc | Maus freigeben |
 
 ## Ordner
@@ -37,7 +38,7 @@ Ein Paket an „die Erde“, eingewickelt in unendlich viel Luftpolsterfolie. 3D
 - [x] Schritt 2: Eine Blase platzt
 - [x] Schritt 3: Die Folie
 - [x] Schritt 4: Plopps und Werkbank (endlose Folienbahn aus dem Karton, Abreißen, Mülleimer, größerer Tisch)
-- [ ] Schritt 5: Blasentypen und Automatik
+- [x] Schritt 5: Blasentypen, Maschinen und Gadgets
 - [ ] Schritt 6: Notizen und Sammelmappe
 - [ ] Schritt 7: Kapitel 2, das Lager
 - [ ] Schritt 8: Speichern, Feinschliff, Testversion

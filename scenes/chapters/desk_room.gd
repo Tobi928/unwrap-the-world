@@ -11,6 +11,8 @@ const PackageScript := preload("res://scenes/chapters/package.gd")
 const WorkbenchScript := preload("res://scenes/chapters/workbench.gd")
 const TrashCanScript := preload("res://scenes/chapters/trash_can.gd")
 const ShopScript := preload("res://scenes/ui/shop.gd")
+const StomperScript := preload("res://scenes/machines/stomper.gd")
+const RollerScript := preload("res://scenes/machines/needle_roller.gd")
 
 const ROOM_SIZE := Vector3(8.0, 3.0, 8.0)
 const WALL := 0.2
@@ -35,6 +37,9 @@ var package: StaticBody3D
 var current_sheet: Node3D = null   ## die Bahn, die gerade auf dem Tisch liegt
 var _desk: Node3D
 var _drape: Node3D
+var _stompers: Array[Node3D] = []
+var _roller: Node3D
+var _auto_timer := 0.0
 
 
 func _ready() -> void:
@@ -139,8 +144,66 @@ func _on_wrap_torn(_sheet: Node3D) -> void:
 
 
 func _on_upgrade_bought(id: String, _level: int) -> void:
-	if id == "bigger_table":
-		_rebuild_desk()
+	match id:
+		"bigger_table":
+			_rebuild_desk()
+			_place_machines()
+		"stomper", "needle_roller":
+			_place_machines()
+
+
+# --- Maschinen ------------------------------------------------------------------
+
+## Linkes und rechtes Ende der Bahn auf dem Tisch (Weltkoordinaten x).
+func _strip_range() -> Vector2:
+	var right: float = package.foot_position().x - 0.004
+	return Vector2(right - _wrap_length(), right)
+
+
+func _place_machines() -> void:
+	var r := _strip_range()
+	var count := GameState.level("stomper")
+	while _stompers.size() < count:
+		var st := Node3D.new()
+		st.set_script(StomperScript)
+		st.room = self
+		add_child(st)
+		_stompers.append(st)
+	for k in _stompers.size():
+		var x := r.x + (k + 0.5) * (r.y - r.x) / _stompers.size()
+		_stompers[k].position = Vector3(x, DESK_TOP_Y, DESK_Z)
+
+	var roller_level := GameState.level("needle_roller")
+	if roller_level > 0:
+		if _roller == null:
+			_roller = Node3D.new()
+			_roller.set_script(RollerScript)
+			_roller.room = self
+			add_child(_roller)
+			_roller.position = Vector3(r.y - 0.05, DESK_TOP_Y, DESK_Z)
+		_roller.speed = [0.0, 0.06, 0.1, 0.16][roller_level]
+
+
+## Kurbelmotor und Abreissautomat halten den Kreislauf ohne Spieler am Laufen.
+func _process(delta: float) -> void:
+	if not package.is_open:
+		return
+	var busy := false
+	if current_sheet == null:
+		busy = GameState.level("crank_motor") > 0
+	elif GameState.level("auto_tear") > 0 and current_sheet.is_done():
+		busy = true
+	if not busy:
+		_auto_timer = 0.0
+		return
+	_auto_timer += delta
+	if _auto_timer < 0.8:
+		return
+	_auto_timer = 0.0
+	if current_sheet == null:
+		_pull_wrap()
+	else:
+		current_sheet.auto_tear()
 
 
 # --- Raum --------------------------------------------------------------------
