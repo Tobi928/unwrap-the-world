@@ -16,6 +16,7 @@ func _ready() -> void:
 	GameState.carried_changed.connect(_on_carried_changed)
 	carry.text = ""
 	GameState.note_found.connect(_on_note_found)
+	GameState.chapter_notes_completed.connect(_on_chapter_notes_completed)
 	toast.text = ""
 
 
@@ -28,11 +29,19 @@ func _process(_delta: float) -> void:
 		hammer.text = ""
 
 
-func _on_note_found() -> void:
-	toast.text = "Ein Zettel in der Blase! (Die Notizen kommen in Schritt 6)"
+func _on_note_found(_chapter: int, _index: int) -> void:
+	pass   # Der Zettel selbst erscheint ueber note_popup.gd.
+
+
+func _on_chapter_notes_completed(_chapter: int) -> void:
+	show_toast("Alle Zettel gefunden! Ab jetzt +%d %% Plopps." % int(GameState.note_bonus_per_chapter * 100))
+
+
+func show_toast(text: String) -> void:
+	toast.text = text
 	toast.modulate.a = 1.0
 	var tw := create_tween()
-	tw.tween_interval(3.0)
+	tw.tween_interval(4.0)
 	tw.tween_property(toast, "modulate:a", 0.0, 0.6)
 
 

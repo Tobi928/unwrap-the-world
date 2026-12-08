@@ -93,7 +93,7 @@ func _build_layout() -> void:
 			elif r < GOLD_CHANCE + TOUGH_CHANCE:
 				_kind[i] = Kind.TOUGH
 				_hp[i] = TOUGH_HITS
-		if randf() < NOTE_CHANCE_PER_SHEET:
+		if GameState.has_unfound_note() and randf() < NOTE_CHANCE_PER_SHEET:
 			_kind[randi() % _centers.size()] = Kind.NOTE
 
 
@@ -312,7 +312,7 @@ func _pop_quiet(i: int, quiet: bool) -> void:
 		_anims[i] = {"kind": Anim.POP, "t": 0.0, "delay": 0.0}
 		GameState.earn(value * KIND_MULT[_kind[i]])
 		if _kind[i] == Kind.NOTE:
-			GameState.note_found.emit()
+			GameState.find_next_note()
 	else:
 		_pop(i, false)
 
@@ -333,7 +333,7 @@ func _pop(i: int, chain := true) -> void:
 	GameState.earn(value * KIND_MULT[_kind[i]])
 	PopFX.play(self, to_global(_centers[i]))
 	if _kind[i] == Kind.NOTE:
-		GameState.note_found.emit()
+		GameState.find_next_note()
 	if chain:
 		_drag_neighbors(i)
 	if refill_enabled and not _refilling and _popped_count >= int(_centers.size() * refill_threshold):

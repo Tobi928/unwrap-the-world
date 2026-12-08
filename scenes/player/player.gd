@@ -55,9 +55,9 @@ func _on_carried_changed(count: int, _capacity: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if GameState.shop_open:
+	if GameState.ui_open:
 		if event.is_action_pressed("interact") or event.is_action_pressed("release_mouse"):
-			GameState.toggle_shop()
+			GameState.close_panel()
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
@@ -82,11 +82,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
-	elif Input.is_action_just_pressed("jump") and not GameState.shop_open:
+	elif Input.is_action_just_pressed("jump") and not GameState.ui_open:
 		velocity.y = jump_velocity
 
 	var input := Vector2.ZERO
-	if not GameState.shop_open:
+	if not GameState.ui_open:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var dir := (transform.basis * Vector3(input.x, 0, input.y)).normalized()
 	velocity.x = dir.x * walk_speed
@@ -134,7 +134,7 @@ func _click() -> void:
 ## Upgrade "Dauerdruecken": gedrueckt halten platzt automatisch.
 func _update_hold(delta: float) -> void:
 	var rate := GameState.hold_rate()
-	if rate <= 0.0 or GameState.shop_open or not Input.is_action_pressed("pop") \
+	if rate <= 0.0 or GameState.ui_open or not Input.is_action_pressed("pop") \
 			or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	_hold_timer += delta
@@ -155,6 +155,6 @@ func _update_hover() -> void:
 	if target and target.has_method("hover_at"):
 		target.hover_at(hit.position, -camera.global_basis.z)
 	var prompt := ""
-	if target and target.has_method("get_prompt") and not GameState.shop_open:
+	if target and target.has_method("get_prompt") and not GameState.ui_open:
 		prompt = target.get_prompt()
 	GameState.set_prompt(prompt)

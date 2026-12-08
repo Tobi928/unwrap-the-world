@@ -5,17 +5,31 @@ extends Node
 signal plopps_changed(amount: int)
 signal upgrade_bought(id: String, level: int)
 signal prompt_changed(text: String)
-signal shop_toggled(open: bool)
+signal panel_toggled(panel: String, open: bool)   ## "shop" oder "notes"
 signal carried_changed(count: int, capacity: int)
-signal note_found
+signal note_found(chapter: int, index: int)
+signal chapter_notes_completed(chapter: int)
 
 const UPGRADES_FILE := "res://data/upgrades.json"
+const NOTES_FILE := "res://data/notes.json"
 
 var plopps: int = 0
 var upgrade_order: Array[String] = []
 var upgrades := {}   ## id -> Daten aus upgrades.json
 var levels := {}     ## id -> gekaufte Stufe
-var shop_open := false
+var open_panel := ""   ## welches Menue gerade offen ist ("" = keins)
+var ui_open: bool:
+	get:
+		return open_panel != ""
+var shop_open: bool:
+	get:
+		return open_panel == "shop"
+
+var chapter := 1
+var notes := {}         ## Kapitel (int) -> Liste der Notizen aus notes.json
+var notes_found := {}   ## Kapitel (int) -> Anzahl gefundener Notizen (sie kommen der Reihe nach)
+var note_bonus_per_chapter := 0.25
+var _plopp_fraction := 0.0
 var carried := 0     ## aufgerollte Folienstuecke in den Haenden
 
 var _prompt := ""
@@ -24,6 +38,7 @@ var _prompt := ""
 func _ready() -> void:
 	_setup_input()
 	_load_upgrades()
+	_load_notes()
 
 
 # --- Plopps -----------------------------------------------------------------
@@ -35,11 +50,25 @@ func add_plopps(amount: int) -> void:
 
 ## Wird pro geplatzter Blase aufgerufen. base = Grundwert der Blase.
 func earn(base: int = 1) -> int:
-	var amount := base * pop_value()
+	var amount := float(base * pop_value()) * plopp_multiplier()
 	if randf() < crit_chance():
-		amount *= 2
-	add_plopps(amount)
-	return amount
+		amount *= 2.0
+	# Bruchteile sammeln, damit auch +25 % bei 1 Plopp pro Blase zaehlen.
+	_plopp_fraction += amount
+	var whole := int(floor(_plopp_fraction))
+	_plopp_fraction -= whole
+	if whole > 0:
+		add_plopps(whole)
+	return whole
+
+
+## Dauerhafte Boni, z. B. fuer alle Notizen eines Kapitels.
+func plopp_multiplier() -> float:
+	var m := 1.0
+	for ch in notes:
+		if all_notes_found(ch):
+			m += note_bonus_per_chapter
+	return m
 
 
 # --- Upgrades ----------------------------------------------------------------
@@ -139,12 +168,72 @@ func drop_all() -> int:
 	return n
 
 
+# --- Notizen --------------------------------------------------------------------
+
+func _load_notes() -> void:
+	var f := FileAccess.open(NOTES_FILE, FileAccess.READ)
+	if f == null:
+		push_error("notes.json fehlt")
+		return
+	var data: Dictionary = JSON.parse_string(f.get_as_text())
+	note_bonus_per_chapter = float(data.get("bonus_per_chapter", 0.25))
+	for key in data["chapters"]:
+		notes[int(key)] = data["chapters"][key]
+		notes_found[int(key)] = 0
+
+
+func notes_in_chapter(ch: int) -> int:
+	return notes.get(ch, []).size()
+
+
+func all_notes_found(ch: int) -> bool:
+	return notes_in_chapter(ch) > 0 and notes_found.get(ch, 0) >= notes_in_chapter(ch)
+
+
+## Gibt es im aktuellen Kapitel noch Zettel zu finden? (Sonst keine Notiz-Blasen mehr.)
+func has_unfound_note() -> bool:
+	return notes_found.get(chapter, 0) < notes_in_chapter(chapter)
+
+
+## Eine Notiz-Blase ist geplatzt: der naechste Zettel des Kapitels ist gefunden.
+func find_next_note() -> void:
+	if not has_unfound_note():
+		return
+	var index: int = notes_found[chapter]
+	notes_found[chapter] = index + 1
+	note_found.emit(chapter, index)
+	if all_notes_found(chapter):
+		chapter_notes_completed.emit(chapter)
+
+
+func note(ch: int, index: int) -> Dictionary:
+	return notes[ch][index]
+
+
 # --- Menues und Hinweise -------------------------------------------------------
 
+func toggle_panel(panel: String) -> void:
+	if open_panel == panel:
+		close_panel()
+		return
+	if open_panel != "":
+		panel_toggled.emit(open_panel, false)
+	open_panel = panel
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	panel_toggled.emit(panel, true)
+
+
+func close_panel() -> void:
+	if open_panel == "":
+		return
+	var old := open_panel
+	open_panel = ""
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	panel_toggled.emit(old, false)
+
+
 func toggle_shop() -> void:
-	shop_open = not shop_open
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if shop_open else Input.MOUSE_MODE_CAPTURED
-	shop_toggled.emit(shop_open)
+	toggle_panel("shop")
 
 
 func set_prompt(text: String) -> void:

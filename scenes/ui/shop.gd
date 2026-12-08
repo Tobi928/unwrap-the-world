@@ -10,7 +10,7 @@ func _ready() -> void:
 	layer = 10
 	_build()
 	_root.visible = false
-	GameState.shop_toggled.connect(_on_toggled)
+	GameState.panel_toggled.connect(_on_toggled)
 	GameState.plopps_changed.connect(func(_a): _refresh())
 	GameState.upgrade_bought.connect(func(_id, _l): _refresh())
 
@@ -102,7 +102,7 @@ func _build() -> void:
 	var close := Button.new()
 	close.text = "Schließen (E)"
 	close.custom_minimum_size = Vector2(0, 44)
-	close.pressed.connect(GameState.toggle_shop)
+	close.pressed.connect(GameState.close_panel)
 	vbox.add_child(close)
 	_refresh()
 
@@ -121,6 +121,8 @@ func _refresh() -> void:
 			r.button.disabled = not GameState.can_buy(id)
 
 
-func _on_toggled(open: bool) -> void:
+func _on_toggled(panel: String, open: bool) -> void:
+	if panel != "shop":
+		return
 	_root.visible = open
 	_refresh()

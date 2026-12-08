@@ -11,6 +11,9 @@ const PackageScript := preload("res://scenes/chapters/package.gd")
 const WorkbenchScript := preload("res://scenes/chapters/workbench.gd")
 const TrashCanScript := preload("res://scenes/chapters/trash_can.gd")
 const ShopScript := preload("res://scenes/ui/shop.gd")
+const NotesPanelScript := preload("res://scenes/ui/notes_panel.gd")
+const NotePopupScript := preload("res://scenes/ui/note_popup.gd")
+const NoteFolderScript := preload("res://scenes/chapters/note_folder.gd")
 const StomperScript := preload("res://scenes/machines/stomper.gd")
 const RollerScript := preload("res://scenes/machines/needle_roller.gd")
 
@@ -73,9 +76,17 @@ func _ready() -> void:
 	trash.position = Vector3(3.3, 0, 2.6)
 	add_child(trash)
 
-	var shop := CanvasLayer.new()
-	shop.set_script(ShopScript)
-	add_child(shop)
+	var folder := StaticBody3D.new()
+	folder.set_script(NoteFolderScript)
+	folder.name = "NoteFolder"
+	folder.position = bench.position + Vector3(0.05, 0.9, 0.35)
+	folder.rotation_degrees.y = 90
+	add_child(folder)
+
+	for script in [ShopScript, NotesPanelScript, NotePopupScript]:
+		var layer := CanvasLayer.new()
+		layer.set_script(script)
+		add_child(layer)
 
 	GameState.upgrade_bought.connect(_on_upgrade_bought)
 

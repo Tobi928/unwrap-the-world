@@ -37,8 +37,8 @@ func get_prompt() -> String:
 
 
 func interact() -> void:
-	GameState.toggle_shop()
+	GameState.toggle_panel("shop")
 
 
 func on_click() -> void:
-	GameState.toggle_shop()
+	GameState.toggle_panel("shop")

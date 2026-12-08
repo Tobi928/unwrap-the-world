@@ -47,6 +47,6 @@ Funktionieren nur beim Starten aus dem Godot-Editor, nicht in der fertigen Versi
 - [x] Schritt 3: Die Folie
 - [x] Schritt 4: Plopps und Werkbank (endlose Folienbahn aus dem Karton, Abreißen, Mülleimer, größerer Tisch)
 - [x] Schritt 5: Blasentypen, Maschinen und Gadgets
-- [ ] Schritt 6: Notizen und Sammelmappe
+- [x] Schritt 6: Notizen und Sammelmappe
 - [ ] Schritt 7: Kapitel 2, das Lager
 - [ ] Schritt 8: Speichern, Feinschliff, Testversion
