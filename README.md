@@ -20,6 +20,14 @@ Ein Paket an „die Erde“, eingewickelt in unendlich viel Luftpolsterfolie. 3D
 | Rechtsklick | Gadget (Plopp-Hammer) |
 | Esc | Maus freigeben |
 
+## Entwickler-Tasten
+
+Funktionieren nur beim Starten aus dem Godot-Editor, nicht in der fertigen Version.
+
+| Taste | Aktion |
+| --- | --- |
+| T | ganze Bahn auf dem Tisch platzen lassen |
+
 ## Ordner
 
 | Ordner | Inhalt |

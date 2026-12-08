@@ -288,6 +288,35 @@ func pop_column(world_x: float, half_width: float) -> int:
 	return n
 
 
+## Entwickler-Werkzeug: alle Blasen platzen in einer schnellen Welle (zaehe sofort).
+func pop_all_debug() -> void:
+	if not _can_machine_pop():
+		return
+	var n := 0
+	for i in _centers.size():
+		if _popped[i] == 0 and _is_revealed(i):
+			var delay := (size.x / 2.0 - _centers[i].x) / 3.0   # Welle vom Karton weg
+			var quiet := n % 6 != 0                             # nicht hunderte Sounds auf einmal
+			get_tree().create_timer(delay).timeout.connect(_pop_quiet.bind(i, quiet))
+			n += 1
+
+
+func _pop_quiet(i: int, quiet: bool) -> void:
+	if _popped[i] == 1 or _taken:
+		return
+	if quiet:
+		_popped[i] = 1
+		_popped_count += 1
+		if i == _hovered:
+			_hovered = -1
+		_anims[i] = {"kind": Anim.POP, "t": 0.0, "delay": 0.0}
+		GameState.earn(value * KIND_MULT[_kind[i]])
+		if _kind[i] == Kind.NOTE:
+			GameState.note_found.emit()
+	else:
+		_pop(i, false)
+
+
 ## Linke und rechte Kante der Bahn in Weltkoordinaten (x).
 func world_x_range() -> Vector2:
 	return Vector2(global_position.x - size.x / 2.0, global_position.x + size.x / 2.0)

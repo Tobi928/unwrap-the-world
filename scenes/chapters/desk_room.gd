@@ -152,6 +152,16 @@ func _on_upgrade_bought(id: String, _level: int) -> void:
 			_place_machines()
 
 
+# --- Entwickler-Werkzeuge (nur beim Starten aus dem Godot-Editor) ---------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
+		if current_sheet != null and is_instance_valid(current_sheet):
+			current_sheet.pop_all_debug()
+
+
 # --- Maschinen ------------------------------------------------------------------
 
 ## Linkes und rechtes Ende der Bahn auf dem Tisch (Weltkoordinaten x).
