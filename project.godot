@@ -6,7 +6,7 @@ config_version=5
 
 config/name="Unwrap the World"
 config/description="Ein Paket an die Erde. Unendlich viel Luftpolsterfolie."
-run/main_scene="res://scenes/chapters/desk_room.tscn"
+run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]

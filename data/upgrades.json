@@ -3,26 +3,28 @@
 		"id": "thumb_power",
 		"name": "Kräftiger Daumen",
 		"description": "+1 Plopp pro Blase",
-		"base_cost": 150,
-		"cost_mult": 2.4,
+		"base_cost": 300,
+		"cost_mult": 2.88,
 		"max_level": 5,
-		"category": "Verbesserungen"
+		"category": "Verbesserungen",
+		"max_level_ch2": 9
 	},
 	{
 		"id": "drag_along",
 		"name": "Mitreißen",
 		"description": "Nachbarblasen platzen mit +15 % Chance mit",
-		"base_cost": 300,
-		"cost_mult": 2.6,
+		"base_cost": 600,
+		"cost_mult": 3.12,
 		"max_level": 4,
-		"category": "Verbesserungen"
+		"category": "Verbesserungen",
+		"max_level_ch2": 5
 	},
 	{
 		"id": "hold_pop",
 		"name": "Dauerdrücken",
 		"description": "Maustaste gedrückt halten lässt Blasen automatisch platzen, jede Stufe schneller",
-		"base_cost": 400,
-		"cost_mult": 3.0,
+		"base_cost": 800,
+		"cost_mult": 3.6,
 		"max_level": 3,
 		"category": "Verbesserungen"
 	},
@@ -30,8 +32,8 @@
 		"id": "strong_arms",
 		"name": "Starke Arme",
 		"description": "Du kannst ein Stück Folie mehr auf einmal tragen",
-		"base_cost": 500,
-		"cost_mult": 3.0,
+		"base_cost": 1000,
+		"cost_mult": 3.6,
 		"max_level": 2,
 		"category": "Verbesserungen"
 	},
@@ -39,27 +41,29 @@
 		"id": "lucky_pop",
 		"name": "Glücksplopp",
 		"description": "+8 % Chance auf doppelte Plopps",
-		"base_cost": 600,
-		"cost_mult": 2.4,
+		"base_cost": 1200,
+		"cost_mult": 2.88,
 		"max_level": 5,
-		"category": "Verbesserungen"
+		"category": "Verbesserungen",
+		"max_level_ch2": 8
 	},
 	{
 		"id": "bigger_table",
 		"name": "Mehr Platz",
 		"description": "Mehr Platz: pro Klick kommt mehr Folie aus dem Karton",
-		"base_cost": 1000,
-		"cost_mult": 3.0,
+		"base_cost": 2000,
+		"cost_mult": 3.6,
 		"max_level": 3,
-		"category": "Verbesserungen"
+		"category": "Verbesserungen",
+		"max_level_ch2": 5
 	},
 	{
 		"id": "pop_hammer",
 		"category": "Gadgets",
 		"name": "Plopp-Hammer",
 		"description": "Rechte Maustaste: ein Schlag lässt alle Blasen im Umkreis platzen. Jede Stufe größer und schneller wieder bereit",
-		"base_cost": 1200,
-		"cost_mult": 2.5,
+		"base_cost": 2400,
+		"cost_mult": 3.0,
 		"max_level": 3
 	},
 	{
@@ -67,16 +71,17 @@
 		"category": "Maschinen",
 		"name": "Stampfer",
 		"description": "Stampft alle 3 Sekunden auf die Folie. Jede Stufe stellt einen weiteren Stampfer auf",
-		"base_cost": 2000,
-		"cost_mult": 2.2,
-		"max_level": 4
+		"base_cost": 4000,
+		"cost_mult": 2.64,
+		"max_level": 4,
+		"max_level_ch2": 6
 	},
 	{
 		"id": "crank_motor",
 		"category": "Maschinen",
 		"name": "Kurbelmotor",
 		"description": "Zieht automatisch neue Folie aus dem Karton, sobald der Tisch frei ist",
-		"base_cost": 3000,
+		"base_cost": 6000,
 		"cost_mult": 1.0,
 		"max_level": 1
 	},
@@ -85,8 +90,8 @@
 		"category": "Maschinen",
 		"name": "Nadelwalze",
 		"description": "Fährt über die Bahn hin und her und lässt alles darunter platzen. Jede Stufe schneller",
-		"base_cost": 6000,
-		"cost_mult": 2.5,
+		"base_cost": 12000,
+		"cost_mult": 3.0,
 		"max_level": 3
 	},
 	{
@@ -94,7 +99,7 @@
 		"category": "Maschinen",
 		"name": "Abreißautomat mit Müllrutsche",
 		"description": "Reißt fertige Folie selbst ab und schickt sie direkt in den Müll",
-		"base_cost": 12000,
+		"base_cost": 24000,
 		"cost_mult": 1.0,
 		"max_level": 1
 	},
@@ -104,8 +109,8 @@
 		"chapter_min": 2,
 		"name": "Stampfstiefel",
 		"description": "Blasen unter deinen Füßen platzen beim Drüberlaufen. Springen und landen lässt einen ganzen Kreis platzen. Jede Stufe größer",
-		"base_cost": 20000,
-		"cost_mult": 2.5,
+		"base_cost": 40000,
+		"cost_mult": 3.0,
 		"max_level": 3
 	}
 ]

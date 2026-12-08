@@ -4,7 +4,6 @@ extends CharacterBody3D
 
 @export var walk_speed: float = 4.5
 @export var jump_velocity: float = 4.2
-@export var mouse_sensitivity: float = 0.0025
 @export var reach: float = 3.0
 
 @onready var head: Node3D = $Head
@@ -90,11 +89,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameState.close_panel()
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		head.rotate_x(-event.relative.y * mouse_sensitivity)
+		rotate_y(-event.relative.x * GameState.mouse_sensitivity)
+		head.rotate_x(-event.relative.y * GameState.mouse_sensitivity)
 		head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85), deg_to_rad(85))
 	elif event.is_action_pressed("release_mouse"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		GameState.toggle_panel("pause")
 	elif event.is_action_pressed("pop"):
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

@@ -52,6 +52,7 @@ func _ready() -> void:
 
 func _open_instant() -> void:
 	is_open = true
+	GameState.box_opened = true
 	_tape.visible = false
 	_add_roll()
 	_flap_front.rotation.x = deg_to_rad(115)
@@ -114,6 +115,7 @@ func on_click() -> void:
 
 func _open() -> void:
 	is_open = true
+	GameState.box_opened = true
 	_tape.visible = false
 	_add_roll()
 	var tw := create_tween().set_parallel()

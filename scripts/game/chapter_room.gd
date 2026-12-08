@@ -12,6 +12,7 @@ const NoteFolderScript := preload("res://scenes/chapters/note_folder.gd")
 const ShopScript := preload("res://scenes/ui/shop.gd")
 const NotesPanelScript := preload("res://scenes/ui/notes_panel.gd")
 const NotePopupScript := preload("res://scenes/ui/note_popup.gd")
+const PauseMenuScript := preload("res://scenes/ui/pause_menu.gd")
 const StomperScript := preload("res://scenes/machines/stomper.gd")
 const RollerScript := preload("res://scenes/machines/needle_roller.gd")
 
@@ -67,7 +68,7 @@ func _build_common() -> void:
 	package.set_script(PackageScript)
 	package.name = "Package"
 	package.size = package_size
-	package.start_open = package_start_open
+	package.start_open = package_start_open or GameState.box_opened
 	package.position = package_pos
 	add_child(package)
 	package.opened.connect(_on_package_opened)
@@ -94,7 +95,7 @@ func _build_common() -> void:
 	trash.label_text = trash_label
 	add_child(trash)
 
-	for script in [ShopScript, NotesPanelScript, NotePopupScript]:
+	for script in [ShopScript, NotesPanelScript, NotePopupScript, PauseMenuScript]:
 		var layer := CanvasLayer.new()
 		layer.set_script(script)
 		add_child(layer)

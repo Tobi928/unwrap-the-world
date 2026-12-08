@@ -48,14 +48,145 @@ var special_note_placed := false
 var door_unlocked := false
 var carrying_box := false
 var carried := 0     ## aufgerollte Folienstuecke in den Haenden
+var box_opened := false   ## Klebeband im aktuellen Kapitel schon aufgerissen
+
+# Speichern
+const SAVE_PATH := "user://spielstand.json"
+const SAVE_VERSION := 1
+const AUTOSAVE_SECONDS := 20.0
+var saving_enabled := false   ## erst nach load_game(), damit Testlaeufe einzelner Szenen nichts ueberschreiben
+var play_time := 0.0          ## Sekunden Spielzeit insgesamt
+var _autosave_timer := 0.0
+
+# Einstellungen (werden mitgespeichert)
+var mouse_sensitivity := 0.0025
+var master_volume := 0.8
 
 var _prompt := ""
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input()
 	_load_upgrades()
 	_load_notes()
+	apply_volume()
+
+
+func _process(delta: float) -> void:
+	play_time += delta
+	if not saving_enabled:
+		return
+	_autosave_timer += delta
+	if _autosave_timer >= AUTOSAVE_SECONDS:
+		save_game()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_game()
+
+
+# --- Spielstand ------------------------------------------------------------------
+# Alles, was gespeichert wird, liegt hier im GameState (nicht in den Szenen).
+# So kann spaeter beim Koop der Host denselben Stand an alle verteilen.
+
+func to_save_data() -> Dictionary:
+	var found := {}
+	for ch in notes_found:
+		found[str(ch)] = notes_found[ch]
+	return {
+		"version": SAVE_VERSION,
+		"plopps": plopps,
+		"levels": levels.duplicate(),
+		"chapter": chapter,
+		"chapter_earned": chapter_earned,
+		"notes_found": found,
+		"special_note_pending": special_note_pending,
+		"door_unlocked": door_unlocked,
+		"box_opened": box_opened,
+		"play_time": play_time,
+		"settings": {"mouse_sensitivity": mouse_sensitivity, "master_volume": master_volume},
+	}
+
+
+func apply_save_data(d: Dictionary) -> void:
+	plopps = int(d.get("plopps", 0))
+	chapter = int(d.get("chapter", 1))
+	if not CHAPTER_SCENES.has(chapter):
+		chapter = 1
+	for id in d.get("levels", {}):
+		if levels.has(id):
+			levels[id] = clampi(int(d["levels"][id]), 0, max_level(id))
+	chapter_earned = int(d.get("chapter_earned", 0))
+	notes_found.clear()
+	for key in d.get("notes_found", {}):
+		notes_found[int(key)] = int(d["notes_found"][key])
+	special_note_pending = bool(d.get("special_note_pending", false))
+	special_note_placed = false   # die Bahn mit der Sonderblase wird nicht gespeichert, sie kommt neu
+	door_unlocked = bool(d.get("door_unlocked", false))
+	box_opened = bool(d.get("box_opened", false))
+	play_time = float(d.get("play_time", 0.0))
+	var s: Dictionary = d.get("settings", {})
+	mouse_sensitivity = float(s.get("mouse_sensitivity", mouse_sensitivity))
+	master_volume = float(s.get("master_volume", master_volume))
+	apply_volume()
+	carried = 0
+	carrying_box = false
+	plopps_changed.emit(plopps)
+
+
+func save_game() -> void:
+	if not saving_enabled:
+		return
+	_autosave_timer = 0.0
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		push_warning("Spielstand konnte nicht gespeichert werden")
+		return
+	f.store_string(JSON.stringify(to_save_data(), "\t"))
+
+
+## Laedt den Spielstand, falls vorhanden. Gibt true zurueck, wenn einer da war.
+func load_game() -> bool:
+	saving_enabled = true
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var data = JSON.parse_string(f.get_as_text()) if f else null
+	if typeof(data) != TYPE_DICTIONARY:
+		push_warning("Spielstand ist beschaedigt, starte neu")
+		return false
+	apply_save_data(data)
+	return true
+
+
+## Alles auf Anfang: Spielstand loeschen und Kapitel 1 neu starten.
+func new_game() -> void:
+	close_panel()
+	plopps = 0
+	for id in levels:
+		levels[id] = 0
+	chapter = 1
+	chapter_earned = 0
+	notes_found.clear()
+	special_note_pending = false
+	special_note_placed = false
+	door_unlocked = false
+	box_opened = false
+	carried = 0
+	carrying_box = false
+	play_time = 0.0
+	_plopp_fraction = 0.0
+	plopps_changed.emit(plopps)
+	saving_enabled = true
+	save_game()
+	get_tree().paused = false
+	get_tree().change_scene_to_file(CHAPTER_SCENES[1])
+
+
+func apply_volume() -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
 
 
 # --- Plopps -----------------------------------------------------------------
@@ -111,8 +242,12 @@ func level(id: String) -> int:
 	return levels.get(id, 0)
 
 
+## Im Lager (ab Kapitel 2) haben manche Upgrades weitere Stufen ("max_level_ch2").
 func max_level(id: String) -> int:
-	return int(upgrades[id]["max_level"])
+	var u: Dictionary = upgrades[id]
+	if chapter >= 2 and u.has("max_level_ch2"):
+		return int(u["max_level_ch2"])
+	return int(u["max_level"])
 
 
 func is_maxed(id: String) -> bool:
@@ -134,6 +269,7 @@ func buy(id: String) -> bool:
 	add_plopps(-cost(id))
 	levels[id] = level(id) + 1
 	upgrade_bought.emit(id, levels[id])
+	save_game()
 	return true
 
 
@@ -227,6 +363,7 @@ func find_next_note() -> void:
 	var index: int = notes_found[chapter]
 	notes_found[chapter] = index + 1
 	note_found.emit(chapter, index)
+	save_game()
 	if all_notes_found(chapter):
 		chapter_notes_completed.emit(chapter)
 
@@ -240,6 +377,7 @@ func find_special_note() -> void:
 	special_note_pending = false
 	door_unlocked = true
 	special_note_found.emit(chapter_end_notes.get(chapter, {}))
+	save_game()
 
 
 # --- Umzug ins naechste Kapitel ------------------------------------------------------
@@ -276,9 +414,11 @@ func go_to_chapter(n: int) -> void:
 	special_note_pending = false
 	special_note_placed = false
 	door_unlocked = false
+	box_opened = false
 	carried = 0
 	carried_changed.emit(carried, carry_capacity())
 	set_carrying_box(false)
+	save_game()
 	get_tree().change_scene_to_file(CHAPTER_SCENES[n])
 	await get_tree().create_timer(1.6).timeout
 	var tw2 := create_tween()
@@ -343,7 +483,7 @@ func _setup_input() -> void:
 	_add_key("move_right", [KEY_D, KEY_RIGHT])
 	_add_key("jump", [KEY_SPACE])
 	_add_key("interact", [KEY_E])
-	_add_key("release_mouse", [KEY_ESCAPE])
+	_add_key("release_mouse", [KEY_ESCAPE])   # oeffnet das Pausenmenue
 	if not InputMap.has_action("gadget"):
 		InputMap.add_action("gadget")
 		var rclick := InputEventMouseButton.new()
