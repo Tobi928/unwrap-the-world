@@ -27,6 +27,7 @@ Funktionieren nur beim Starten aus dem Godot-Editor, nicht in der fertigen Versi
 | Taste | Aktion |
 | --- | --- |
 | T | ganze Bahn auf dem Tisch platzen lassen |
+| G | Kapitelziel sofort erreichen (die nächste Bahn bringt den Umzugsbescheid) |
 
 ## Ordner
 
@@ -48,5 +49,5 @@ Funktionieren nur beim Starten aus dem Godot-Editor, nicht in der fertigen Versi
 - [x] Schritt 4: Plopps und Werkbank (endlose Folienbahn aus dem Karton, Abreißen, Mülleimer, größerer Tisch)
 - [x] Schritt 5: Blasentypen, Maschinen und Gadgets
 - [x] Schritt 6: Notizen und Sammelmappe
-- [ ] Schritt 7: Kapitel 2, das Lager
+- [x] Schritt 7: Kapitel 2, das Lager (30.000 Plopps → Umzugsbescheid, Karton durch Tür B tragen, Stampfstiefel)
 - [ ] Schritt 8: Speichern, Feinschliff, Testversion

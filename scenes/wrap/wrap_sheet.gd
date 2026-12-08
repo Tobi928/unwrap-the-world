@@ -18,13 +18,14 @@ extends StaticBody3D
 signal picked_up(sheet: Node3D)
 
 ## Besondere Blasen
-enum Kind { NORMAL, GOLD, TOUGH, NOTE }
-const KIND_MULT := [1, 10, 4, 5]          ## Plopps-Faktor je Art
+enum Kind { NORMAL, GOLD, TOUGH, NOTE, SPECIAL }
+const KIND_MULT := [1, 10, 4, 5, 20]          ## Plopps-Faktor je Art
 const KIND_COLOR := [
 	Color(0.80, 0.90, 1.0, 0.16),   # normal: klar
 	Color(1.0, 0.80, 0.25, 0.75),   # gold
 	Color(0.92, 0.92, 0.95, 0.70),  # zaeh: milchig
 	Color(0.55, 0.75, 1.0, 0.60),   # notiz: blaeulich, Zettel darin
+	Color(1.0, 0.35, 0.3, 0.80),    # besonderer Zettel am Kapitelende: rot
 ]
 const GOLD_CHANCE := 0.02
 const TOUGH_CHANCE := 0.05
@@ -95,6 +96,9 @@ func _build_layout() -> void:
 				_hp[i] = TOUGH_HITS
 		if GameState.has_unfound_note() and randf() < NOTE_CHANCE_PER_SHEET:
 			_kind[randi() % _centers.size()] = Kind.NOTE
+		if GameState.special_note_pending and not GameState.special_note_placed:
+			GameState.special_note_placed = true
+			_kind[_centers.size() / 2 + _cols / 2] = Kind.SPECIAL
 
 
 func _full_color(i: int) -> Color:
@@ -165,6 +169,8 @@ func _build_bubbles() -> void:
 
 
 func _build_collision() -> void:
+	if collision_layer != 0:
+		collision_layer = 2   # Spieler laeuft drueber (seine Maske ist nur Ebene 1), Zielstrahl trifft trotzdem
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(size.x, bubble_radius * 0.8, size.y)
 	var col := CollisionShape3D.new()
@@ -313,6 +319,8 @@ func _pop_quiet(i: int, quiet: bool) -> void:
 		GameState.earn(value * KIND_MULT[_kind[i]])
 		if _kind[i] == Kind.NOTE:
 			GameState.find_next_note()
+		elif _kind[i] == Kind.SPECIAL:
+			GameState.find_special_note()
 	else:
 		_pop(i, false)
 
@@ -334,6 +342,8 @@ func _pop(i: int, chain := true) -> void:
 	PopFX.play(self, to_global(_centers[i]))
 	if _kind[i] == Kind.NOTE:
 		GameState.find_next_note()
+	elif _kind[i] == Kind.SPECIAL:
+		GameState.find_special_note()
 	if chain:
 		_drag_neighbors(i)
 	if refill_enabled and not _refilling and _popped_count >= int(_centers.size() * refill_threshold):

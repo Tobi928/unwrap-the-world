@@ -76,4 +76,4 @@ func _stamp() -> void:
 func _hit() -> void:
 	var sheet = room.current_sheet if room else null
 	if sheet != null and is_instance_valid(sheet):
-		sheet.pop_in_radius(_head.global_position, radius)
+		sheet.pop_in_radius(_head.global_position, radius * global_transform.basis.get_scale().x)

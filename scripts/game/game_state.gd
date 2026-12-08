@@ -9,6 +9,14 @@ signal panel_toggled(panel: String, open: bool)   ## "shop" oder "notes"
 signal carried_changed(count: int, capacity: int)
 signal note_found(chapter: int, index: int)
 signal chapter_notes_completed(chapter: int)
+signal special_note_found(note: Dictionary)
+signal box_carry_changed(carrying: bool)
+
+const CHAPTER_SCENES := {
+	1: "res://scenes/chapters/desk_room.tscn",
+	2: "res://scenes/chapters/warehouse.tscn",
+}
+const CHAPTER_TITLES := {1: "Kapitel 1 · Der erste Tag", 2: "Kapitel 2 · Überstunden"}
 
 const UPGRADES_FILE := "res://data/upgrades.json"
 const NOTES_FILE := "res://data/notes.json"
@@ -30,6 +38,15 @@ var notes := {}         ## Kapitel (int) -> Liste der Notizen aus notes.json
 var notes_found := {}   ## Kapitel (int) -> Anzahl gefundener Notizen (sie kommen der Reihe nach)
 var note_bonus_per_chapter := 0.25
 var _plopp_fraction := 0.0
+
+# Kapitelziel und Umzug
+var chapter_goal := {}           ## Kapitel -> Plopps, die man im Kapitel verdienen muss
+var chapter_end_notes := {}      ## Kapitel -> besonderer Zettel am Kapitelende
+var chapter_earned := 0          ## im aktuellen Kapitel verdiente Plopps (Ausgeben zaehlt nicht)
+var special_note_pending := false   ## Ziel erreicht: die naechste Bahn bekommt die besondere Blase
+var special_note_placed := false
+var door_unlocked := false
+var carrying_box := false
 var carried := 0     ## aufgerollte Folienstuecke in den Haenden
 
 var _prompt := ""
@@ -59,6 +76,10 @@ func earn(base: int = 1) -> int:
 	_plopp_fraction -= whole
 	if whole > 0:
 		add_plopps(whole)
+		chapter_earned += whole
+		if not special_note_pending and not door_unlocked \
+				and chapter_earned >= int(chapter_goal.get(chapter, 1 << 62)):
+			special_note_pending = true
 	return whole
 
 
@@ -177,6 +198,10 @@ func _load_notes() -> void:
 		return
 	var data: Dictionary = JSON.parse_string(f.get_as_text())
 	note_bonus_per_chapter = float(data.get("bonus_per_chapter", 0.25))
+	for key in data.get("chapter_goal", {}):
+		chapter_goal[int(key)] = int(data["chapter_goal"][key])
+	for key in data.get("chapter_end", {}):
+		chapter_end_notes[int(key)] = data["chapter_end"][key]
 	for key in data["chapters"]:
 		notes[int(key)] = data["chapters"][key]
 		notes_found[int(key)] = 0
@@ -208,6 +233,73 @@ func find_next_note() -> void:
 
 func note(ch: int, index: int) -> Dictionary:
 	return notes[ch][index]
+
+
+## Die besondere Blase am Kapitelende ist geplatzt.
+func find_special_note() -> void:
+	special_note_pending = false
+	door_unlocked = true
+	special_note_found.emit(chapter_end_notes.get(chapter, {}))
+
+
+# --- Umzug ins naechste Kapitel ------------------------------------------------------
+
+func set_carrying_box(on: bool) -> void:
+	carrying_box = on
+	box_carry_changed.emit(on)
+
+
+func go_to_chapter(n: int) -> void:
+	close_panel()
+	var fade := CanvasLayer.new()
+	fade.layer = 100
+	var black := ColorRect.new()
+	black.color = Color(0, 0, 0, 0)
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade.add_child(black)
+	var title := Label.new()
+	title.text = CHAPTER_TITLES.get(n, "Kapitel %d" % n)
+	title.set_anchors_preset(Control.PRESET_FULL_RECT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 56)
+	title.modulate.a = 0.0
+	fade.add_child(title)
+	get_tree().root.add_child(fade)
+
+	var tw := create_tween()
+	tw.tween_property(black, "color:a", 1.0, 0.8)
+	tw.tween_property(title, "modulate:a", 1.0, 0.5)
+	await tw.finished
+	chapter = n
+	chapter_earned = 0
+	special_note_pending = false
+	special_note_placed = false
+	door_unlocked = false
+	carried = 0
+	carried_changed.emit(carried, carry_capacity())
+	set_carrying_box(false)
+	get_tree().change_scene_to_file(CHAPTER_SCENES[n])
+	await get_tree().create_timer(1.6).timeout
+	var tw2 := create_tween()
+	tw2.tween_property(title, "modulate:a", 0.0, 0.6)
+	tw2.parallel().tween_property(black, "color:a", 0.0, 1.0)
+	await tw2.finished
+	fade.queue_free()
+
+
+func stomp_radius_walk() -> float:
+	return [0.0, 0.10, 0.13, 0.17][level("stomp_boots")]
+
+
+func stomp_radius_land() -> float:
+	return [0.0, 0.35, 0.5, 0.7][level("stomp_boots")]
+
+
+## Ist ein Upgrade im aktuellen Kapitel verfuegbar?
+func upgrade_available(id: String) -> bool:
+	var u: Dictionary = upgrades[id]
+	return chapter >= int(u.get("chapter_min", 1)) and chapter <= int(u.get("chapter_max", 99))
 
 
 # --- Menues und Hinweise -------------------------------------------------------

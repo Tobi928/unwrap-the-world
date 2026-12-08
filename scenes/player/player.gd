@@ -17,12 +17,42 @@ var hammer_ready_in := 0.0
 
 
 var _rolls: Node3D
+var _carried_box: Node3D
+var _stomp_timer := 0.0
+var _was_on_floor := true
+var _fall_speed := 0.0
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	collision_mask = 1   # Folie liegt auf Ebene 2: man laeuft darueber, statt daran haengen zu bleiben
 	_build_rolls()
+	_build_carried_box()
 	GameState.carried_changed.connect(_on_carried_changed)
+	GameState.box_carry_changed.connect(func(on: bool): _carried_box.visible = on)
+
+
+## Der Karton vor der Brust, wenn man ihn ins Lager traegt.
+func _build_carried_box() -> void:
+	_carried_box = MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = Vector3(0.45, 0.2, 0.4)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.72, 0.56, 0.36)
+	m.roughness = 0.9
+	b.material = m
+	_carried_box.mesh = b
+	_carried_box.position = Vector3(0, -0.42, -0.55)
+	_carried_box.rotation_degrees = Vector3(10, 0, 0)
+	_carried_box.visible = GameState.carrying_box
+	camera.add_child(_carried_box)
+	var label := Label3D.new()
+	label.text = "AN: DIE ERDE"
+	label.pixel_size = 0.0007
+	label.font_size = 40
+	label.modulate = Color(0.15, 0.1, 0.05)
+	label.position = Vector3(0, 0.0, 0.201)
+	_carried_box.add_child(label)
 
 
 ## Aufgerollte Folie unten rechts im Bild, eine Rolle pro getragenem Stueck.
@@ -91,11 +121,43 @@ func _physics_process(delta: float) -> void:
 	var dir := (transform.basis * Vector3(input.x, 0, input.y)).normalized()
 	velocity.x = dir.x * walk_speed
 	velocity.z = dir.z * walk_speed
+	var fall := velocity.y
 	move_and_slide()
+	_update_stomp(delta, input != Vector2.ZERO, fall)
 
 	_update_hover()
 	_update_hold(delta)
 	hammer_ready_in = maxf(0.0, hammer_ready_in - delta)
+
+
+## Gadget "Stampfstiefel": beim Laufen ueber Folie platzt es unter den Fuessen, Landen platzt viel.
+func _update_stomp(delta: float, moving: bool, fall_speed: float) -> void:
+	var on_floor := is_on_floor()
+	var landed := on_floor and not _was_on_floor and fall_speed < -2.0
+	_was_on_floor = on_floor
+	if GameState.level("stomp_boots") == 0:
+		return
+	if landed:
+		_stomp_at(GameState.stomp_radius_land())
+		var tw := create_tween()
+		tw.tween_property(camera, "position:y", -0.06, 0.06)
+		tw.tween_property(camera, "position:y", 0.0, 0.18)
+		return
+	if not (on_floor and moving):
+		_stomp_timer = 0.0
+		return
+	_stomp_timer += delta
+	if _stomp_timer >= 0.08:
+		_stomp_timer = 0.0
+		_stomp_at(GameState.stomp_radius_walk())
+
+
+func _stomp_at(radius: float) -> void:
+	var from := global_position + Vector3.UP * 0.3
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 0.6, 2)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit and hit.collider.has_method("pop_in_radius"):
+		hit.collider.pop_in_radius(hit.position, radius)
 
 
 ## Gadget "Plopp-Hammer": alles im Umkreis des Fadenkreuzes platzt.

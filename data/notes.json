@@ -2,30 +2,112 @@
 	"bonus_per_chapter": 0.25,
 	"chapters": {
 		"1": [
-			{"speaker": "chef", "text": "AUSPACKEN.\nHEUTE NOCH.\nKEINE FRAGEN."},
-			{"speaker": "kowalski", "text": "Antrag auf Folienentsorgung abgelehnt.\nBegründung: zu viel Folie."},
-			{"speaker": "universum", "text": "AN: DIE ERDE\nZerbrechlich. Nicht schütteln."},
-			{"speaker": "chef", "text": "WARUM PLOPPT ES?\nICH HÖRE ES BIS IN MEIN BÜRO."},
-			{"speaker": "kowalski", "text": "Ihr Mülleimer ist voll.\nBitte vor dem Leeren Formular M-12 ausfüllen."},
-			{"speaker": "universum", "text": "░░ mit Liebe verpackt ░░\nInhalt: ░░░░░"},
-			{"speaker": "chef", "text": "DIE ROLLE IST NICHT ZU ENDE.\nDIE ROLLE IST NIE ZU ENDE."},
-			{"speaker": "kowalski", "text": "Laut Lieferschein: 1 Stück.\nLaut Lager: 40.000 Meter Folie.\nBitte klären."},
-			{"speaker": "universum", "text": "Absender: U░░░░░░░\nRücksendung nicht vorgesehen."},
-			{"speaker": "chef", "text": "MITTAGSPAUSE GESTRICHEN.\nPLOPPEN SIE WEITER."},
-			{"speaker": "kowalski", "text": "Die Kollegen aus dem Versand fragen,\nob Sie Hilfe brauchen.\nIch habe nein gesagt."},
-			{"speaker": "universum", "text": "Bitte vorsichtig öffnen.\nInhalt ist bewohnt."}
+			{
+				"speaker": "chef",
+				"text": "AUSPACKEN.\nHEUTE NOCH.\nKEINE FRAGEN."
+			},
+			{
+				"speaker": "kowalski",
+				"text": "Antrag auf Folienentsorgung abgelehnt.\nBegründung: zu viel Folie."
+			},
+			{
+				"speaker": "universum",
+				"text": "AN: DIE ERDE\nZerbrechlich. Nicht schütteln."
+			},
+			{
+				"speaker": "chef",
+				"text": "WARUM PLOPPT ES?\nICH HÖRE ES BIS IN MEIN BÜRO."
+			},
+			{
+				"speaker": "kowalski",
+				"text": "Ihr Mülleimer ist voll.\nBitte vor dem Leeren Formular M-12 ausfüllen."
+			},
+			{
+				"speaker": "universum",
+				"text": "░░ mit Liebe verpackt ░░\nInhalt: ░░░░░"
+			},
+			{
+				"speaker": "chef",
+				"text": "DIE ROLLE IST NICHT ZU ENDE.\nDIE ROLLE IST NIE ZU ENDE."
+			},
+			{
+				"speaker": "kowalski",
+				"text": "Laut Lieferschein: 1 Stück.\nLaut Lager: 40.000 Meter Folie.\nBitte klären."
+			},
+			{
+				"speaker": "universum",
+				"text": "Absender: U░░░░░░░\nRücksendung nicht vorgesehen."
+			},
+			{
+				"speaker": "chef",
+				"text": "MITTAGSPAUSE GESTRICHEN.\nPLOPPEN SIE WEITER."
+			},
+			{
+				"speaker": "kowalski",
+				"text": "Die Kollegen aus dem Versand fragen,\nob Sie Hilfe brauchen.\nIch habe nein gesagt."
+			},
+			{
+				"speaker": "universum",
+				"text": "Bitte vorsichtig öffnen.\nInhalt ist bewohnt."
+			}
 		],
 		"2": [
-			{"speaker": "chef", "text": "WIE WEIT SIND SIE?\nICH HÖRE NUR PLOPP."},
-			{"speaker": "kowalski", "text": "Die Kollegen aus dem Versand sind seit Dienstag in der Folie.\nBitte nicht drauftreten."},
-			{"speaker": "universum", "text": "… mit Liebe verpackt …\nAbsender: Uni░░░░░"},
-			{"speaker": "chef", "text": "ÜBERSTUNDEN WERDEN IN PLOPPS AUSGEZAHLT."},
-			{"speaker": "kowalski", "text": "Das Lager ist zu 112 % mit Folie belegt.\nDas ist mathematisch nicht möglich. Ich prüfe das."},
-			{"speaker": "universum", "text": "Lieferung erfolgt in einem Stück.\nBitte das Stück nicht verlieren."},
-			{"speaker": "chef", "text": "HABEN SIE DEN GABELSTAPLER GESEHEN?\nEGAL. PLOPPEN SIE."},
-			{"speaker": "kowalski", "text": "Ich habe den Gabelstapler gefunden.\nEr ist in der Folie.\nIch bin auch in der Folie."},
-			{"speaker": "universum", "text": "Absender: Univer░░░\nGewicht: 5,97 × 10²⁴ kg"},
-			{"speaker": "chef", "text": "GUT. SCHNELLER."}
+			{
+				"speaker": "chef",
+				"text": "WIE WEIT SIND SIE?\nICH HÖRE NUR PLOPP."
+			},
+			{
+				"speaker": "kowalski",
+				"text": "Die Kollegen aus dem Versand sind seit Dienstag in der Folie.\nBitte nicht drauftreten."
+			},
+			{
+				"speaker": "universum",
+				"text": "… mit Liebe verpackt …\nAbsender: Uni░░░░░"
+			},
+			{
+				"speaker": "chef",
+				"text": "ÜBERSTUNDEN WERDEN IN PLOPPS AUSGEZAHLT."
+			},
+			{
+				"speaker": "kowalski",
+				"text": "Das Lager ist zu 112 % mit Folie belegt.\nDas ist mathematisch nicht möglich. Ich prüfe das."
+			},
+			{
+				"speaker": "universum",
+				"text": "Lieferung erfolgt in einem Stück.\nBitte das Stück nicht verlieren."
+			},
+			{
+				"speaker": "chef",
+				"text": "HABEN SIE DEN GABELSTAPLER GESEHEN?\nEGAL. PLOPPEN SIE."
+			},
+			{
+				"speaker": "kowalski",
+				"text": "Ich habe den Gabelstapler gefunden.\nEr ist in der Folie.\nIch bin auch in der Folie."
+			},
+			{
+				"speaker": "universum",
+				"text": "Absender: Univer░░░\nGewicht: 5,97 × 10²⁴ kg"
+			},
+			{
+				"speaker": "chef",
+				"text": "GUT. SCHNELLER."
+			}
 		]
+	},
+	"chapter_end": {
+		"1": {
+			"speaker": "kowalski",
+			"title": "UMZUGSBESCHEID",
+			"text": "Die Folie hat die Lüftung, den Kopierer und Herrn Becker erreicht.\nDas Büro ist ab sofort zu klein.\n\nSie ziehen mit dem Paket ins Lager. Tür B ist aufgeschlossen.\nDer Umzug wird von Ihrem Gehalt abgezogen.\n\nPS vom Chef: NEHMEN SIE DEN KARTON MIT. NICHT DIE FOLIE. DEN KARTON."
+		},
+		"2": {
+			"speaker": "chef",
+			"title": "ENDE DER TESTVERSION",
+			"text": "DAS PAKET RAGT AUS DEM DACH.\nDIE STADT HÖRT DAS PLOPPEN.\n\nFORTSETZUNG FOLGT.\nDANKE FÜRS TESTEN!"
+		}
+	},
+	"chapter_goal": {
+		"1": 30000,
+		"2": 300000
 	}
 }

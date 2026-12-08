@@ -41,13 +41,14 @@ func _process(delta: float) -> void:
 	var sheet = room.current_sheet if room else null
 	if sheet == null or not is_instance_valid(sheet):
 		return
+	var k := global_transform.basis.get_scale().x
 	var r: Vector2 = sheet.world_x_range()
 	var x := global_position.x + _dir * speed * delta
-	if x < r.x + 0.02:
-		x = r.x + 0.02
+	if x < r.x + 0.02 * k:
+		x = r.x + 0.02 * k
 		_dir = 1.0
-	elif x > r.y - 0.02:
-		x = r.y - 0.02
+	elif x > r.y - 0.02 * k:
+		x = r.y - 0.02 * k
 		_dir = -1.0
 	global_position.x = x
-	sheet.pop_column(x, 0.022)
+	sheet.pop_column(x, 0.022 * k)

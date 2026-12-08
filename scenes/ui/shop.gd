@@ -69,6 +69,8 @@ func _build() -> void:
 
 	var last_category := ""
 	for id in GameState.upgrade_order:
+		if not GameState.upgrade_available(id):
+			continue
 		var u: Dictionary = GameState.upgrades[id]
 		var category := String(u.get("category", ""))
 		if category != last_category:

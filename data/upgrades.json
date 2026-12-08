@@ -46,8 +46,8 @@
 	},
 	{
 		"id": "bigger_table",
-		"name": "Größerer Tisch",
-		"description": "Der Tisch wird länger: pro Klick kommt mehr Folie aus dem Karton",
+		"name": "Mehr Platz",
+		"description": "Mehr Platz: pro Klick kommt mehr Folie aus dem Karton",
 		"base_cost": 1000,
 		"cost_mult": 3.0,
 		"max_level": 3,
@@ -97,5 +97,15 @@
 		"base_cost": 12000,
 		"cost_mult": 1.0,
 		"max_level": 1
+	},
+	{
+		"id": "stomp_boots",
+		"category": "Gadgets",
+		"chapter_min": 2,
+		"name": "Stampfstiefel",
+		"description": "Blasen unter deinen Füßen platzen beim Drüberlaufen. Springen und landen lässt einen ganzen Kreis platzen. Jede Stufe größer",
+		"base_cost": 20000,
+		"cost_mult": 2.5,
+		"max_level": 3
 	}
 ]

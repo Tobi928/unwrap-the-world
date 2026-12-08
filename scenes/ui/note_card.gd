@@ -33,6 +33,12 @@ static func make(note: Dictionary, width := 340.0) -> PanelContainer:
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 8)
 	panel.add_child(vbox)
+	if note.has("title"):
+		var big := Label.new()
+		big.text = String(note["title"])
+		big.add_theme_font_size_override("font_size", st.size + 8)
+		big.add_theme_color_override("font_color", Color(0.7, 0.1, 0.08))
+		vbox.add_child(big)
 	if st.header != "":
 		var head := Label.new()
 		head.text = st.header

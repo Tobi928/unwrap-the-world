@@ -1,6 +1,8 @@
 extends StaticBody3D
 ## Der Muelleimer: hier landet die zerplatzte Folie.
 
+@export var label_text := "MÜLL"
+
 const RADIUS := 0.25
 const HEIGHT := 0.6
 
@@ -30,7 +32,7 @@ func _ready() -> void:
 	add_child(col)
 
 	var label := Label3D.new()
-	label.text = "MÜLL"
+	label.text = label_text
 	label.position = Vector3(0, HEIGHT + 0.25, 0)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.font_size = 48

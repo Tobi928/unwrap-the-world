@@ -17,6 +17,7 @@ func _ready() -> void:
 	carry.text = ""
 	GameState.note_found.connect(_on_note_found)
 	GameState.chapter_notes_completed.connect(_on_chapter_notes_completed)
+	GameState.special_note_found.connect(_on_special_note_found)
 	toast.text = ""
 
 
@@ -35,6 +36,10 @@ func _on_note_found(_chapter: int, _index: int) -> void:
 
 func _on_chapter_notes_completed(_chapter: int) -> void:
 	show_toast("Alle Zettel gefunden! Ab jetzt +%d %% Plopps." % int(GameState.note_bonus_per_chapter * 100))
+
+
+func _on_special_note_found(_note: Dictionary) -> void:
+	show_toast("Tür B zum Lager ist offen! Nimm den Karton mit (E).")
 
 
 func show_toast(text: String) -> void:
